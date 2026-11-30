@@ -142,6 +142,12 @@
         const fresh = initMap.get(m.id);
         return {
           ...m,
+          title: fresh.title || m.title,
+          subtitle: fresh.subtitle || m.subtitle,
+          summaryPoints: Array.isArray(fresh.summaryPoints)
+            ? JSON.parse(JSON.stringify(fresh.summaryPoints))
+            : m.summaryPoints,
+          contentText: fresh.contentText != null ? fresh.contentText : m.contentText,
           questions: JSON.parse(JSON.stringify(fresh.questions || [])),
           lessonQuickQuizzes: Array.isArray(fresh.lessonQuickQuizzes)
             ? JSON.parse(JSON.stringify(fresh.lessonQuickQuizzes))
@@ -2116,7 +2122,7 @@
               </div>
               <div class="stc-balanced-pair">
                 <div class="stc-box traditional">
-                  <div class="stc-box-label">Chương trình Bộ GD&amp;ĐT</div>
+                  <div class="stc-box-label">Chương trình KNS truyền thống</div>
                   <div class="stc-box-content">${formatStudyRichTextHtml(item.bo_gddt)}</div>
                 </div>
                 <div class="stc-box novastars">
@@ -2156,11 +2162,11 @@
               </div>
               <div class="stc-balanced-pair">
                 <div class="stc-box traditional">
-                  <div class="stc-box-label">Tâm lý trẻ &amp; Cách trường thường dạy</div>
-                  <div class="stc-box-content">${formatStudyRichTextHtml(`• Tâm lý trẻ: ${item.tam_ly_tre}\n• Trường thường dạy: ${item.cach_truong_thuong_day}`)}</div>
+                  <div class="stc-box-label">Tâm lý trẻ &amp; Chương trình KNS truyền thống</div>
+                  <div class="stc-box-content">${formatStudyRichTextHtml(`• Tâm lý trẻ: ${item.tam_ly_tre}\n• Chương trình KNS truyền thống: ${item.cach_truong_thuong_day}`)}</div>
                 </div>
                 <div class="stc-box novastars">
-                  <div class="stc-box-label">Cách Novastars thiết kế sẵn</div>
+                  <div class="stc-box-label">Chương trình KNS Novastars</div>
                   <div class="stc-box-content">${formatStudyRichTextHtml(item.cach_novastars)}</div>
                 </div>
               </div>
@@ -2200,11 +2206,11 @@
 
               <div class="stc-balanced-pair">
                 <div class="stc-box traditional">
-                  <div class="stc-box-label">Cách trường thường dạy (${escapeHtml(item.de_tai_quen_thuoc)})</div>
+                  <div class="stc-box-label">Chương trình KNS truyền thống (${escapeHtml(item.de_tai_quen_thuoc)})</div>
                   ${formatStudyRichTextHtml(item.cach_truong_thuong_day)}
                 </div>
                 <div class="stc-box novastars">
-                  <div class="stc-box-label">Mục tiêu &amp; Điểm mới của Novastars</div>
+                  <div class="stc-box-label">Chương trình KNS Novastars</div>
                   ${formatStudyRichTextHtml(item.noi_dung_novastars)}
                 </div>
               </div>
@@ -2307,11 +2313,11 @@
               ${hasComparison ? `
                 <div class="stc-balanced-pair">
                   <div class="stc-box traditional">
-                    <div class="stc-box-label">Chương trình khung Bộ GD&amp;ĐT</div>
+                    <div class="stc-box-label">Chương trình KNS truyền thống</div>
                     <div class="stc-box-content">${formatStudyRichTextHtml(a.noi_dung_bo || "")}</div>
                   </div>
                   <div class="stc-box novastars">
-                    <div class="stc-box-label">Trọng tâm triển khai Novastars</div>
+                    <div class="stc-box-label">Chương trình KNS Novastars</div>
                     <div class="stc-box-content">${formatStudyRichTextHtml(a.noi_dung_novastars || "")}</div>
                   </div>
                 </div>
@@ -4019,7 +4025,7 @@
     if (mod.structuredType === "comparison_6_criteria" && Array.isArray(mod.structuredData)) {
       mod.structuredData.forEach(r => {
         lines.push(`[Mục ${r.stt}: ${r.title}]`);
-        lines.push(`- Chương trình Bộ GD&ĐT: ${r.bo_gddt}`);
+        lines.push(`- Chương trình KNS truyền thống: ${r.bo_gddt}`);
         lines.push(`- Chương trình KNS Novastars: ${r.novastars}`);
         lines.push(`- Giá trị sư phạm nổi bật: ${r.khac_biet_an_tien}`);
         lines.push(`- Câu chốt Sale nói với Chủ trường/Hiệu trưởng: ${r.sale_pitch}\n`);
@@ -4028,23 +4034,23 @@
       mod.structuredData.forEach(r => {
         lines.push(`[Lý do ${r.stt}: ${r.title}]`);
         lines.push(`- Tâm lý trẻ mầm non: ${r.tam_ly_tre}`);
-        lines.push(`- Cách trường thường dạy: ${r.cach_truong_thuong_day}`);
-        lines.push(`- Cách Novastars thiết kế sẵn: ${r.cach_novastars}`);
+        lines.push(`- Chương trình KNS truyền thống: ${r.cach_truong_thuong_day}`);
+        lines.push(`- Chương trình KNS Novastars: ${r.cach_novastars}`);
         lines.push(`- Cách Sale trả lời Chủ trường/Hiệu trưởng: ${r.sale_pitch}\n`);
       });
     } else if (mod.structuredType === "sample_10_lessons" && Array.isArray(mod.structuredData)) {
       mod.structuredData.forEach(r => {
         lines.push(`[Bài mẫu ${r.stt} - ${r.khoi}: ${r.bai_hoc}]`);
-        lines.push(`- Đề tài trường vẫn dạy (${r.de_tai_quen_thuoc}): ${r.cach_truong_thuong_day}`);
-        lines.push(`- Nội dung Novastars: ${r.noi_dung_novastars}`);
+        lines.push(`- Chương trình KNS truyền thống (${r.de_tai_quen_thuoc}): ${r.cach_truong_thuong_day}`);
+        lines.push(`- Chương trình KNS Novastars: ${r.noi_dung_novastars}`);
         lines.push(`- Cách triển khai: ${r.cach_trien_khai}`);
         lines.push(`- Giá trị sư phạm nổi bật thuyết phục Chủ trường: ${r.diem_an_tien}\n`);
       });
     } else if (mod.structuredType === "roadmap_72_lessons" && mod.structuredData) {
       (mod.structuredData.ageSummaries || []).forEach(a => {
         lines.push(`[Khối ${a.do_tuoi.replace(/\n/g, " - ")}]`);
-        lines.push(`- Nội dung khung Bộ: ${a.noi_dung_bo}`);
-        lines.push(`- Nội dung nâng cấp Novastars: ${a.noi_dung_novastars}`);
+        lines.push(`- Chương trình KNS truyền thống: ${a.noi_dung_bo}`);
+        lines.push(`- Chương trình KNS Novastars: ${a.noi_dung_novastars}`);
         lines.push(`- Điểm nhấn Sale nói với Hiệu trưởng: ${a.diem_nhan_sale}\n`);
       });
     }
@@ -4495,8 +4501,8 @@
         cat: "usp_khac_biet",
         catLabel: "2. Điểm khác biệt USP",
         bloomLevel: "Phân tích Sư phạm",
-        makeQ: (atom) => `Vì sao trong phần "${atom.topic}", thiết kế sư phạm của Novastars lại tạo ra khác biệt vượt trội hơn hẳn cách dạy truyền thống của giáo viên mầm non?`,
-        trapReason: "Cách dạy truyền thống thường dừng ở kể chuyện – hỏi đáp – gắn tranh trên bảng, chưa chạm tới bản chất thay đổi hành vi thực tế."
+        makeQ: (atom) => `Vì sao trong phần "${atom.topic}", thiết kế sư phạm của chương trình KNS Novastars lại tạo ra khác biệt vượt trội hơn hẳn cách dạy ở đa phần chương trình KNS truyền thống?`,
+        trapReason: "Ở đa số tiết dạy theo chương trình KNS truyền thống thường dừng ở kể chuyện – hỏi đáp – gắn tranh trên bảng, chưa chạm tới bản chất thay đổi hành vi thực tế."
       },
       {
         cat: "dan_chung_bai_mau",
