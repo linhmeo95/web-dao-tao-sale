@@ -538,8 +538,22 @@
   let lastCloudFetchAt = 0;
   let dirtyActivityLog = false;
   let dirtyBugReports = false;
+  let pendingRegradedProgressMap = new Map();
   let lastPresenceSentAt = 0;
   let lastPresenceSentText = "";
+
+  function regradeAllProgressForModule(mod) {
+    if (!mod || !Array.isArray(db.progress)) return 0;
+    const defThr = (db.meta && db.meta.defaultPassThreshold) || 80;
+    let updatedCount = 0;
+    db.progress.forEach(p => {
+      if (p && p.moduleId === mod.id && window.NovaQuizParser.regradeProgressRecordForModule(p, mod, defThr)) {
+        pendingRegradedProgressMap.set(`${p.moduleId}__${p.userId}`, p);
+        updatedCount += 1;
+      }
+    });
+    return updatedCount;
+  }
 
   function buildNeonStateQuery() {
     const params = new URLSearchParams();
@@ -699,18 +713,39 @@
           } else {
             const exAttempts = Array.isArray(existing.attempts) ? existing.attempts : [];
             const cpAttempts = Array.isArray(cp.attempts) ? cp.attempts : [];
-            const mergedAttempts = cpAttempts.length >= exAttempts.length ? cpAttempts : exAttempts;
-            pMap.set(key, {
-              ...existing,
-              ...cp,
-              docViewed: Boolean(existing.docViewed || cp.docViewed),
-              bestScore: Math.max(Number(existing.bestScore || 0), Number(cp.bestScore || 0)),
-              passed: Boolean(existing.passed || cp.passed),
-              attempts: mergedAttempts
-            });
+            const cpRegradeMs = Date.parse(cp.regradedAt || "") || 0;
+            const exRegradeMs = Date.parse(existing.regradedAt || "") || 0;
+            if (cpRegradeMs > exRegradeMs) {
+              pMap.set(key, {
+                ...existing,
+                ...cp,
+                docViewed: Boolean(existing.docViewed || cp.docViewed)
+              });
+            } else {
+              const mergedAttempts = cpAttempts.length >= exAttempts.length ? cpAttempts : exAttempts;
+              pMap.set(key, {
+                ...existing,
+                ...cp,
+                docViewed: Boolean(existing.docViewed || cp.docViewed),
+                bestScore: Math.max(Number(existing.bestScore || 0), Number(cp.bestScore || 0)),
+                passed: Boolean(existing.passed || cp.passed),
+                attempts: mergedAttempts
+              });
+            }
           }
         });
         db.progress = Array.from(pMap.values());
+      }
+
+      if (didCloudUpdateConfig && Array.isArray(db.modules)) {
+        const defThr = (db.meta && db.meta.defaultPassThreshold) || 80;
+        db.modules.forEach(m => {
+          (db.progress || []).forEach(p => {
+            if (p && p.moduleId === m.id) {
+              window.NovaQuizParser.regradeProgressRecordForModule(p, m, defThr);
+            }
+          });
+        });
       }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -948,6 +983,17 @@
         }
       }
 
+      if (pendingRegradedProgressMap.size > 0) {
+        const nowIso = new Date().toISOString();
+        pendingRegradedProgressMap.forEach(regradedProg => {
+          rows.push({
+            id: `${ROW_PROG_PREFIX}${regradedProg.moduleId}__${regradedProg.userId}`,
+            payload: regradedProg,
+            updated_at: nowIso
+          });
+        });
+      }
+
       let cloudSaved = false;
       if (rows.length > 0) {
         const uniqueRows = Array.from(new Map(rows.map(r => [r.id, r])).values());
@@ -955,6 +1001,7 @@
         if (cloudSaved) {
           if (pushedActivity) dirtyActivityLog = false;
           if (pushedBugs) dirtyBugReports = false;
+          pendingRegradedProgressMap.clear();
         }
       }
 
@@ -4273,6 +4320,7 @@
             q.correctIndex = Number(oStr);
             q.answerUnverified = false;
             q.answerSource = "manual";
+            regradeAllProgressForModule(mod);
             triggerAutoSave(true, true);
             renderUploaderQuestionBank(mod);
           });
@@ -6382,6 +6430,7 @@
       syncUploaderDocFieldsToModule(mod);
       if (currentUser) mod.authorName = currentUser.name;
       expandedUploaderQuestionIndex = null;
+      regradeAllProgressForModule(mod);
       logUserActivity("save_module", "Lưu cập nhật học phần", `${mod.code}: ${mod.title} (${(mod.questions || []).length} câu hỏi)`, mod.code);
       triggerAutoSave(true, true);
       renderSidebar();
@@ -6417,6 +6466,7 @@
         }
         mod.updatedAt = new Date().toISOString();
         expandedUploaderQuestionIndex = null;
+        regradeAllProgressForModule(mod);
         const statusSel = document.getElementById("upModStatus");
         if (statusSel) statusSel.value = mod.status;
         logUserActivity(

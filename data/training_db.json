@@ -4,7 +4,7 @@
     "adminPin": "Nvs123456",
     "defaultPassThreshold": 100,
     "version": 1,
-    "updatedAt": "2026-11-28T04:17:21.756Z",
+    "updatedAt": "2026-11-30T04:20:05.983Z",
     "rosterVersion": 3,
     "coreModulesVersion": 3,
     "localModified": true,
@@ -2914,7 +2914,7 @@
           "categoryLabel": "1. Cấu trúc chương trình"
         }
       ],
-      "updatedAt": "2026-11-28T04:17:21.935Z",
+      "updatedAt": "2026-11-28T04:25:37.615Z",
       "approvedAt": "2026-11-28T02:43:42.659Z",
       "approvedBy": "Đinh Thị Hương",
       "authorName": "Đinh Thị Hương",
@@ -6065,13 +6065,13 @@
       "moduleId": "mod-mwyg98f2-i3b",
       "docViewed": true,
       "docViewedAt": "2026-11-27T08:44:33.389Z",
-      "bestScore": 95,
+      "bestScore": 100,
       "passed": true,
       "attempts": [
         {
           "id": "att-mwyq1bos",
           "note": "",
-          "score": 95,
+          "score": 100,
           "passed": true,
           "answers": {
             "imp-tbl-1795767737282-1": 1,
@@ -6098,11 +6098,12 @@
           "timestamp": "2026-11-27T08:30:26.668Z",
           "totalCount": 20,
           "tabSwitches": 0,
-          "correctCount": 19,
+          "correctCount": 20,
           "timeSpentSec": 260
         }
       ],
-      "updatedAt": "2026-11-27T08:44:33.389Z"
+      "updatedAt": "2026-11-30T04:18:38.660Z",
+      "regradedAt": "2026-11-30T04:18:38.660Z"
     },
     {
       "id": "prog__mod-mwycidb6-m1t__sale-haunt",
@@ -6136,7 +6137,7 @@
         {
           "id": "att-mwyrry2g",
           "note": "",
-          "score": 85,
+          "score": 90,
           "passed": true,
           "answers": {
             "imp-tbl-1795765553320-1": 1,
@@ -6163,16 +6164,17 @@
           "timestamp": "2026-11-27T09:19:08.344Z",
           "totalCount": 20,
           "tabSwitches": 0,
-          "correctCount": 17,
+          "correctCount": 18,
           "timeSpentSec": 962
         }
       ],
       "moduleId": "mod-mwx8lwo5",
       "userName": "Nguyễn Thị Hậu",
-      "bestScore": 85,
+      "bestScore": 90,
       "docViewed": true,
-      "updatedAt": "2026-11-27T09:19:08.344Z",
-      "docViewedAt": "2026-11-27T09:03:03.457Z"
+      "updatedAt": "2026-11-30T04:18:38.660Z",
+      "docViewedAt": "2026-11-27T09:03:03.457Z",
+      "regradedAt": "2026-11-30T04:18:38.660Z"
     },
     {
       "id": "prog__mod-04-lo-trinh-72-tiet__sale-haunt",
@@ -6330,16 +6332,16 @@
       "userId": "admin",
       "moduleId": "mod-01-tong-quan",
       "userName": "Admin",
-      "lastSeenAt": "2026-11-28T03:51:28.230Z",
+      "lastSeenAt": "2026-11-30T04:19:17.086Z",
       "moduleCode": "HP01",
-      "statusText": "Đang đọc tài liệu HP01 (Mục 6)"
+      "statusText": "Đang đọc tài liệu HP01 (Mục 2)"
     },
     "up-huongdt": {
       "role": "uploader",
       "userId": "up-huongdt",
       "moduleId": "mod-mwx8lwo5",
       "userName": "Đinh Thị Hương",
-      "lastSeenAt": "2026-11-28T04:16:30.668Z",
+      "lastSeenAt": "2026-11-30T04:19:05.650Z",
       "moduleCode": "HP08",
       "statusText": "Đang biên tập tài liệu HP08"
     },
@@ -6348,9 +6350,9 @@
       "userId": "up-hienntm",
       "moduleId": "mod-01-tong-quan",
       "userName": "Nguyễn Thị Minh Hiền",
-      "lastSeenAt": "2026-11-27T09:20:37.175Z",
+      "lastSeenAt": "2026-11-30T04:19:12.862Z",
       "moduleCode": "HP01",
-      "statusText": "Đang đọc tài liệu HP01 (Mục 6)"
+      "statusText": "Đang đọc tài liệu HP01 (Mục 2)"
     },
     "sale-thuylt": {
       "role": "sale",
@@ -6364,24 +6366,46 @@
     "sale-haunt": {
       "role": "sale",
       "userId": "sale-haunt",
-      "moduleId": "mod-01-tong-quan",
+      "moduleId": "mod-mwx8lwo5",
       "userName": "Nguyễn Thị Hậu",
-      "lastSeenAt": "2026-11-28T04:16:59.473Z",
-      "moduleCode": "HP01",
-      "statusText": "Đang đọc tài liệu HP01 (Mục 1)"
+      "lastSeenAt": "2026-11-30T04:19:55.843Z",
+      "moduleCode": "HP08",
+      "statusText": "Đăng nhập hệ thống"
     }
   },
   "activityLogs": [
     {
-      "id": "act-mwzwfp5f-iott",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "role": "uploader",
+      "id": "act-mx2reptv-1ycz",
+      "userId": "sale-haunt",
+      "userName": "Nguyễn Thị Hậu",
+      "role": "sale",
       "actionType": "login",
       "actionLabel": "Đăng nhập hệ thống",
-      "detail": "Vai trò: Đào tạo",
+      "detail": "Vai trò: Học Viên",
       "moduleCode": "",
-      "timestamp": "2026-11-28T04:17:21.171Z"
+      "timestamp": "2026-11-30T04:19:55.843Z"
+    },
+    {
+      "id": "act-mx2re766-e00d",
+      "userId": "admin",
+      "userName": "Admin",
+      "role": "admin",
+      "actionType": "login",
+      "actionLabel": "Đăng nhập hệ thống",
+      "detail": "Vai trò: Admin",
+      "moduleCode": "",
+      "timestamp": "2026-11-30T04:19:31.662Z"
+    },
+    {
+      "id": "act-mwzwfp5f-iott",
+      "role": "uploader",
+      "detail": "Vai trò: Đào tạo",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-11-28T04:17:21.171Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
     },
     {
       "id": "act-mwzwf0am-nhyr",
@@ -7999,28 +8023,6 @@
       "actionType": "create_module",
       "moduleCode": "HP05",
       "actionLabel": "Tạo học phần mới"
-    },
-    {
-      "id": "act-mwx6xa6v-8pqh",
-      "role": "uploader",
-      "detail": "HP05: Phân tích nội dung hay các khối: Kĩ năng phòng tránh ngạt khói & Vui chơi an toàn dưới nắng (20 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T06:47:39.223Z",
-      "actionType": "save_module",
-      "moduleCode": "HP05",
-      "actionLabel": "Lưu cập nhật học phần"
-    },
-    {
-      "id": "act-mwx6vhkw-lfn1",
-      "role": "uploader",
-      "detail": "HP05 — Phân tích nội dung hay các khối: Kĩ năng phòng tránh ngạt khói & Vui chơi an toàn dưới nắng: app không cho tải file câu hỏi excel lên",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T06:46:15.488Z",
-      "actionType": "report_bug",
-      "moduleCode": "HP05",
-      "actionLabel": "Gửi báo lỗi / phản hồi"
     }
   ],
   "bugReports": [
@@ -8050,7 +8052,7 @@
       "category": "Lỗi kỹ thuật / Giao diện",
       "moduleId": "mod-05-ptbaihay-kb",
       "createdAt": "2026-11-26T06:46:15.487Z",
-      "updatedAt": "2026-11-28T04:22:55.369Z",
+      "updatedAt": "2026-11-28T04:22:48.810Z",
       "moduleCode": "HP05",
       "questionId": null,
       "reporterId": "up-huongdt",

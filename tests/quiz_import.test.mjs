@@ -195,4 +195,43 @@ test("Live training_db.json published modules pass audit with HP10 Q3 and HP05 Q
   assert.strictEqual(hp05.questions[4].correctIndex, 2, "HP05 Q5 must be C (index 2)");
 });
 
+test("regradeProgressRecordForModule recalculates historical scores when answer keys change", () => {
+  const mod = {
+    id: "mod-test",
+    passThreshold: 80,
+    questions: [
+      { id: "q1", correctIndex: 0 },
+      { id: "q2", correctIndex: 1 },
+      { id: "q3", correctIndex: 0 },
+      { id: "q4", correctIndex: 2 }
+    ]
+  };
+  const prog = {
+    moduleId: "mod-test",
+    userId: "sale-1",
+    bestScore: 75,
+    passed: false,
+    attempts: [
+      {
+        id: "att-1",
+        score: 75,
+        correctCount: 3,
+        totalCount: 4,
+        passed: false,
+        answers: { q1: 0, q2: 1, q3: 0, q4: 2 }
+      }
+    ]
+  };
+  const changed = parser.regradeProgressRecordForModule(prog, mod, 80);
+  assert.strictEqual(changed, true);
+  assert.strictEqual(prog.bestScore, 100);
+  assert.strictEqual(prog.passed, true);
+  assert.strictEqual(prog.attempts[0].score, 100);
+  assert.strictEqual(prog.attempts[0].correctCount, 4);
+  assert.ok(prog.regradedAt, "Expected regradedAt timestamp");
+
+  // Re-running with no changes should be a no-op
+  assert.strictEqual(parser.regradeProgressRecordForModule(prog, mod, 80), false);
+});
+
 console.log(`\nAll ${passed} quiz import regression tests passed!`);

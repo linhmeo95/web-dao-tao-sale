@@ -618,6 +618,57 @@
     };
   }
 
+  function regradeProgressRecordForModule(prog, mod, defaultPassThreshold = 80) {
+    if (!prog || !mod || prog.moduleId !== mod.id) return false;
+    if (!Array.isArray(prog.attempts) || prog.attempts.length === 0) return false;
+    const qs = Array.isArray(mod.questions) ? mod.questions : [];
+    if (qs.length === 0) return false;
+
+    const thr = Number(mod.passThreshold || defaultPassThreshold || 80);
+    let changed = false;
+
+    prog.attempts.forEach(att => {
+      if (!att || !att.answers || typeof att.answers !== "object") return;
+      const ans = att.answers;
+      const matchedCount = qs.filter(q => ans[q.id] !== undefined).length;
+      if (matchedCount < Math.max(1, Math.ceil(qs.length * 0.5))) return;
+
+      const correctCount = qs.filter(
+        q => hasValidCorrectIndex(q) && Number(ans[q.id]) === Number(q.correctIndex)
+      ).length;
+      const newScore = Math.round((correctCount * 100) / qs.length);
+      const newPassed = newScore >= thr;
+
+      if (
+        Number(att.score) !== newScore ||
+        Number(att.correctCount) !== correctCount ||
+        Number(att.totalCount) !== qs.length ||
+        Boolean(att.passed) !== newPassed
+      ) {
+        att.correctCount = correctCount;
+        att.totalCount = qs.length;
+        att.score = newScore;
+        att.passed = newPassed;
+        changed = true;
+      }
+    });
+
+    const newBestScore = prog.attempts.reduce((mx, a) => Math.max(mx, Number((a && a.score) || 0)), 0);
+    const newProgPassed = prog.attempts.some(a => Boolean(a && a.passed));
+    if (Number(prog.bestScore || 0) !== newBestScore || Boolean(prog.passed) !== newProgPassed) {
+      changed = true;
+    }
+
+    if (changed) {
+      const nowIso = new Date().toISOString();
+      prog.bestScore = newBestScore;
+      prog.passed = newProgPassed;
+      prog.updatedAt = nowIso;
+      prog.regradedAt = nowIso;
+    }
+    return changed;
+  }
+
   return {
     STYLE_EMPH_TOKEN,
     ANSWER_LETTERS,
@@ -626,6 +677,7 @@
     shouldMarkDocxParagraphCorrect,
     parseAnswerLetterToIdx,
     parseImportedQuizTextOrTables,
-    auditQuestionBank
+    auditQuestionBank,
+    regradeProgressRecordForModule
   };
 }));
