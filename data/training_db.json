@@ -4,7 +4,7 @@
     "adminPin": "Nvs123456",
     "defaultPassThreshold": 100,
     "version": 1,
-    "updatedAt": "2026-12-02T04:26:53.270Z",
+    "updatedAt": "2026-12-02T04:45:26.710Z",
     "rosterVersion": 3,
     "coreModulesVersion": 4,
     "localModified": true,
@@ -14,9 +14,9 @@
     "learnerResetUsers": {
       "sale-haunt": "2026-11-27T06:33:18.105Z"
     },
-    "quizAnswerFixVersion": 1,
-    "priorPassThreshold": 80,
+    "quizAnswerFixVersion": 2,
     "thresholdEffectiveFrom": "2026-12-02T04:05:00.000Z",
+    "priorPassThreshold": 80,
     "thresholdPolicyVersion": 1
   },
   "users": [
@@ -2802,7 +2802,7 @@
           "category": "kien_thuc",
           "question": "Việc khởi động bài dạy bằng một lời mời thám hiểm thay vì một lời nhắc nhở nề nếp nhằm đạt được hiệu quả tâm lý giáo dục nào?",
           "explanation": "Theo bộ câu hỏi đào tạo chuẩn.",
-          "correctIndex": 2,
+          "correctIndex": 1,
           "categoryLabel": "1. Cấu trúc chương trình"
         },
         {
@@ -3087,7 +3087,7 @@
           "category": "kien_thuc",
           "question": "Bản chất vật lý và hình học giải thích vì sao hình tròn là lựa chọn tối ưu duy nhất để chế tạo bánh xe cho các phương tiện giao thông đường bộ?",
           "explanation": "Theo bộ câu hỏi đào tạo chuẩn.",
-          "correctIndex": 2,
+          "correctIndex": 1,
           "categoryLabel": "1. Cấu trúc chương trình"
         },
         {
@@ -6111,7 +6111,8 @@
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-11-30T07:15:51.099Z"
+      "updatedAt": "2026-12-02T04:26:51.060Z",
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
       "id": "prog__mod-mwx7zi64__sale-haunt",
@@ -6170,8 +6171,8 @@
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-11-30T04:18:38.660Z",
-      "regradedAt": "2026-11-30T04:18:38.660Z"
+      "updatedAt": "2026-12-02T04:26:51.060Z",
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
       "id": "prog__mod-mwycidb6-m1t__sale-haunt",
@@ -6192,13 +6193,13 @@
       "moduleId": "mod-mwx92vfb",
       "docViewed": true,
       "docViewedAt": "2026-12-02T03:55:56.140Z",
-      "bestScore": 90,
+      "bestScore": 95,
       "passed": true,
       "attempts": [
         {
           "id": "att-mx5lqz9m",
           "note": "",
-          "score": 90,
+          "score": 95,
           "passed": true,
           "answers": {
             "imp-tbl-1795766721428-1": 1,
@@ -6225,14 +6226,14 @@
           "timestamp": "2026-12-02T04:04:48.778Z",
           "totalCount": 20,
           "tabSwitches": 2,
-          "correctCount": 18,
+          "correctCount": 19,
           "timeSpentSec": 525,
           "passThreshold": 80
         },
         {
           "id": "att-mx5hmrep",
           "note": "",
-          "score": 90,
+          "score": 95,
           "passed": true,
           "answers": {
             "imp-tbl-1795766721428-1": 1,
@@ -6259,13 +6260,13 @@
           "timestamp": "2026-12-02T02:09:33.505Z",
           "totalCount": 20,
           "tabSwitches": 0,
-          "correctCount": 18,
+          "correctCount": 19,
           "timeSpentSec": 759,
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-12-02T04:26:53.290Z",
-      "regradedAt": "2026-12-02T04:26:53.290Z"
+      "updatedAt": "2026-12-02T04:45:26.719Z",
+      "regradedAt": "2026-12-02T04:45:26.719Z"
     },
     {
       "id": "prog__mod-mwx8lwo5__sale-haunt",
@@ -6275,7 +6276,7 @@
         {
           "id": "att-mwyrry2g",
           "note": "",
-          "score": 85,
+          "score": 90,
           "passed": true,
           "answers": {
             "imp-tbl-1795765553320-1": 1,
@@ -6302,18 +6303,18 @@
           "timestamp": "2026-11-27T09:19:08.344Z",
           "totalCount": 20,
           "tabSwitches": 0,
-          "correctCount": 17,
+          "correctCount": 18,
           "timeSpentSec": 962,
           "passThreshold": 80
         }
       ],
       "moduleId": "mod-mwx8lwo5",
       "userName": "Nguyễn Thị Hậu",
-      "bestScore": 85,
+      "bestScore": 90,
       "docViewed": true,
-      "updatedAt": "2026-12-02T04:26:53.290Z",
+      "updatedAt": "2026-12-02T04:26:51.060Z",
       "docViewedAt": "2026-11-27T09:03:03.457Z",
-      "regradedAt": "2026-12-02T04:26:53.290Z"
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
       "id": "prog__mod-04-lo-trinh-72-tiet__sale-haunt",
@@ -6354,8 +6355,9 @@
       "userName": "Nguyễn Thị Hậu",
       "bestScore": 100,
       "docViewed": true,
-      "updatedAt": "2026-12-01T07:38:04.545Z",
-      "docViewedAt": "2026-12-01T07:38:04.545Z"
+      "updatedAt": "2026-12-02T04:26:51.060Z",
+      "docViewedAt": "2026-12-01T07:38:04.545Z",
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
       "id": "prog__mod-03-10-bai-mau__sale-haunt",
@@ -6401,9 +6403,9 @@
       "userName": "Nguyễn Thị Hậu",
       "bestScore": 95,
       "docViewed": true,
-      "updatedAt": "2026-12-02T04:26:53.291Z",
+      "updatedAt": "2026-12-02T04:26:51.060Z",
       "docViewedAt": "2026-11-27T08:26:57.233Z",
-      "regradedAt": "2026-12-02T04:26:53.291Z"
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
       "id": "prog__mod-mwymwj8b-7op__sale-haunt",
@@ -6453,9 +6455,9 @@
       "userName": "Nguyễn Thị Hậu",
       "bestScore": 92,
       "docViewed": true,
-      "updatedAt": "2026-12-02T04:26:53.291Z",
+      "updatedAt": "2026-12-02T04:26:51.060Z",
       "docViewedAt": "2026-11-27T07:27:35.731Z",
-      "regradedAt": "2026-12-02T04:26:53.291Z"
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
       "id": "prog__mod-mwx7fnso__sale-haunt",
@@ -6502,18 +6504,18 @@
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-12-02T04:26:53.291Z",
-      "regradedAt": "2026-12-02T04:26:53.291Z"
+      "updatedAt": "2026-12-02T04:26:51.060Z",
+      "regradedAt": "2026-12-02T04:26:51.060Z"
     }
   ],
   "presence": {
     "admin": {
       "role": "admin",
       "userId": "admin",
-      "moduleId": "mod-mwx7fnso",
+      "moduleId": "mod-01-tong-quan",
       "userName": "Admin",
-      "lastSeenAt": "2026-12-02T04:12:35.324Z",
-      "moduleCode": "HP05",
+      "lastSeenAt": "2026-12-02T04:27:41.889Z",
+      "moduleCode": "HP01",
       "statusText": "Đang xem Admin: Bảng tiến độ Học Viên"
     },
     "up-huongdt": {
@@ -6555,7 +6557,7 @@
   },
   "activityLogs": [
     {
-      "id": "act-mx5m1prp-2ood",
+      "id": "act-mx5mkuaf-x7td",
       "userId": "admin",
       "userName": "Admin",
       "role": "admin",
@@ -6563,7 +6565,18 @@
       "actionLabel": "Đăng nhập hệ thống",
       "detail": "Vai trò: Admin",
       "moduleCode": "",
-      "timestamp": "2026-12-02T04:13:09.685Z"
+      "timestamp": "2026-12-02T04:28:02.007Z"
+    },
+    {
+      "id": "act-mx5m1prp-2ood",
+      "role": "admin",
+      "detail": "Vai trò: Admin",
+      "userId": "admin",
+      "userName": "Admin",
+      "timestamp": "2026-12-02T04:13:09.685Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
     },
     {
       "id": "act-mx5lw67s-txmz",
@@ -8192,17 +8205,6 @@
       "actionType": "submit_review",
       "moduleCode": "HP05",
       "actionLabel": "Gửi học phần chờ Admin duyệt"
-    },
-    {
-      "id": "act-mwx7lopj-cyhq",
-      "role": "uploader",
-      "detail": "HP06: Học phần mới HP06: Tài liệu Đào tạo Sale",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:06:37.783Z",
-      "actionType": "create_module",
-      "moduleCode": "HP06",
-      "actionLabel": "Tạo học phần mới"
     }
   ],
   "bugReports": [

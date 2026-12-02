@@ -193,6 +193,10 @@ test("Live training_db.json published modules pass audit with HP10 Q3 and HP05 Q
   assert.strictEqual(hp10.questions[2].correctIndex, 0, "HP10 Q3 must be A (index 0)");
   const hp05 = db.modules.find(m => m.id === "mod-mwx7fnso");
   assert.strictEqual(hp05.questions[4].correctIndex, 2, "HP05 Q5 must be C (index 2)");
+  const hp08 = db.modules.find(m => m.id === "mod-mwx8lwo5");
+  assert.strictEqual(hp08.questions[11].correctIndex, 1, "HP08 Q12 must be B (index 1)");
+  const hp09 = db.modules.find(m => m.id === "mod-mwx92vfb");
+  assert.strictEqual(hp09.questions[4].correctIndex, 1, "HP09 Q5 must be B (index 1)");
 });
 
 test("regradeProgressRecordForModule recalculates historical scores when answer keys change", () => {

@@ -168,26 +168,31 @@
   function ensureQuizAnswerFixesIfNeeded(targetDb) {
     if (!targetDb || !Array.isArray(targetDb.modules)) return false;
     if (!targetDb.meta) targetDb.meta = {};
-    if ((targetDb.meta.quizAnswerFixVersion || 0) >= 1) return false;
+    if ((targetDb.meta.quizAnswerFixVersion || 0) >= 2) return false;
 
     let patched = false;
-    const hp10 = targetDb.modules.find(m => m && m.id === "mod-mwyg98f2-i3b");
-    if (hp10 && Array.isArray(hp10.questions) && hp10.questions[2] && Number(hp10.questions[2].correctIndex) !== 0) {
-      hp10.questions[2].correctIndex = 0;
-      patched = true;
-    }
-    ["mod-mwx7fnso", "mod-05-ptbaihay-kb"].forEach(mid => {
-      const m = targetDb.modules.find(x => x && x.id === mid);
-      if (m && Array.isArray(m.questions)) {
-        m.questions.forEach(q => {
-          if (q && /vùng da hở trọng yếu/i.test(q.question || "") && Number(q.correctIndex) !== 2) {
-            q.correctIndex = 2;
-            patched = true;
-          }
-        });
-      }
+    const fixRules = [
+      { moduleId: "mod-mwyg98f2-i3b", index: 2, match: /quy trình chuẩn hóa thao tác sắp xếp sách vở/i, correctIndex: 0 },
+      { moduleId: "mod-mwx7fnso", match: /vùng da hở trọng yếu/i, correctIndex: 2 },
+      { moduleId: "mod-05-ptbaihay-kb", match: /vùng da hở trọng yếu/i, correctIndex: 2 },
+      { moduleId: "mod-mwx8lwo5", id: "imp-tbl-1795765553320-12", match: /lời mời thám hiểm/i, correctIndex: 1 },
+      { moduleId: "mod-mwx92vfb", id: "imp-tbl-1795766721428-5", match: /chế tạo bánh xe/i, correctIndex: 1 }
+    ];
+    fixRules.forEach(rule => {
+      const m = targetDb.modules.find(x => x && x.id === rule.moduleId);
+      if (!m || !Array.isArray(m.questions)) return;
+      m.questions.forEach((q, qi) => {
+        if (!q) return;
+        const hitsRule = (rule.id && q.id === rule.id)
+          || (rule.index !== undefined && qi === rule.index && (!rule.match || rule.match.test(q.question || "")))
+          || (rule.index === undefined && rule.match && rule.match.test(q.question || ""));
+        if (hitsRule && Number(q.correctIndex) !== rule.correctIndex) {
+          q.correctIndex = rule.correctIndex;
+          patched = true;
+        }
+      });
     });
-    targetDb.meta.quizAnswerFixVersion = 1;
+    targetDb.meta.quizAnswerFixVersion = 2;
     if (patched) targetDb.meta.updatedAt = new Date().toISOString();
     return patched;
   }
