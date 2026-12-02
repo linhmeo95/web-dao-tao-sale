@@ -618,16 +618,30 @@
     };
   }
 
-  function regradeProgressRecordForModule(prog, mod, defaultPassThreshold = 80) {
+  function regradeProgressRecordForModule(prog, mod, defaultPassThreshold = 80, thresholdOptions = null) {
     if (!prog || !mod || prog.moduleId !== mod.id) return false;
     if (!Array.isArray(prog.attempts) || prog.attempts.length === 0) return false;
     const qs = Array.isArray(mod.questions) ? mod.questions : [];
 
     const thr = Number(mod.passThreshold || defaultPassThreshold || 80);
+    const opts = thresholdOptions && typeof thresholdOptions === "object" ? thresholdOptions : {};
+    const effFromStr = (mod && mod.thresholdEffectiveFrom) || opts.effectiveFrom || "";
+    const effFromMs = effFromStr ? Date.parse(effFromStr) : NaN;
+    const priorThr = Number((mod && mod.priorPassThreshold) || opts.priorPassThreshold || 80);
     let changed = false;
 
     prog.attempts.forEach(att => {
       if (!att) return;
+      let attThr = thr;
+      if (att.passThreshold !== undefined && att.passThreshold !== null && !Number.isNaN(Number(att.passThreshold))) {
+        attThr = Math.min(thr, Number(att.passThreshold));
+      } else if (!Number.isNaN(effFromMs) && att.timestamp) {
+        const attMs = Date.parse(att.timestamp);
+        if (!Number.isNaN(attMs) && attMs < effFromMs) {
+          attThr = Math.min(thr, priorThr);
+        }
+      }
+
       const ans = att.answers && typeof att.answers === "object" ? att.answers : null;
       const matchedCount = (qs.length > 0 && ans) ? qs.filter(q => ans[q.id] !== undefined).length : 0;
 
@@ -636,7 +650,7 @@
           q => hasValidCorrectIndex(q) && Number(ans[q.id]) === Number(q.correctIndex)
         ).length;
         const newScore = Math.round((correctCount * 100) / qs.length);
-        const newPassed = newScore >= thr;
+        const newPassed = newScore >= attThr;
 
         if (
           Number(att.score) !== newScore ||
@@ -651,7 +665,7 @@
           changed = true;
         }
       } else {
-        const newPassed = Number(att.score || 0) >= thr;
+        const newPassed = Number(att.score || 0) >= attThr;
         if (Boolean(att.passed) !== newPassed) {
           att.passed = newPassed;
           changed = true;

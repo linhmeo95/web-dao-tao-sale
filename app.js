@@ -192,6 +192,20 @@
     return patched;
   }
 
+  function ensureThresholdPolicyIfNeeded(targetDb) {
+    if (!targetDb || typeof targetDb !== "object") return false;
+    if (!targetDb.meta) targetDb.meta = {};
+    if ((targetDb.meta.thresholdPolicyVersion || 0) >= 1) return false;
+    if (!targetDb.meta.thresholdEffectiveFrom) {
+      targetDb.meta.thresholdEffectiveFrom = "2026-12-02T04:05:00.000Z";
+    }
+    if (!targetDb.meta.priorPassThreshold) {
+      targetDb.meta.priorPassThreshold = 80;
+    }
+    targetDb.meta.thresholdPolicyVersion = 1;
+    return true;
+  }
+
   function loadInitialDb() {
     let result = null;
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -235,6 +249,7 @@
     }
     upgradeCoreModulesIfNeeded(result);
     ensureQuizAnswerFixesIfNeeded(result);
+    ensureThresholdPolicyIfNeeded(result);
     migrateUploaderPermissionsIfNeeded(result);
     migrateSeededRosterIfNeeded(result);
     if (!Array.isArray(result.progress)) result.progress = [];
@@ -581,17 +596,55 @@
     return Number((mod && mod.passThreshold) || (db.meta && db.meta.defaultPassThreshold) || 80);
   }
 
+  function getThresholdRegradeOptions(targetDb = db) {
+    const meta = (targetDb && targetDb.meta) || {};
+    return {
+      effectiveFrom: meta.thresholdEffectiveFrom || "",
+      priorPassThreshold: Number(meta.priorPassThreshold || 80)
+    };
+  }
+
+  function setModulePassThresholdWithGrandfather(mod, nextThr, effectiveIso = new Date().toISOString()) {
+    if (!mod) return 0;
+    const prevThr = getModulePassThreshold(mod);
+    const clamped = Math.max(10, Math.min(100, Number(nextThr) || 80));
+    if (clamped === Number(mod.passThreshold)) return 0;
+    if (clamped > prevThr) {
+      if (!mod.thresholdEffectiveFrom) mod.thresholdEffectiveFrom = effectiveIso;
+      if (!mod.priorPassThreshold) mod.priorPassThreshold = prevThr;
+      (db.progress || []).forEach(p => {
+        if (!p || p.moduleId !== mod.id || !Array.isArray(p.attempts)) return;
+        let stamped = false;
+        p.attempts.forEach(att => {
+          if (att && (att.passThreshold === undefined || att.passThreshold === null)) {
+            att.passThreshold = prevThr;
+            stamped = true;
+          }
+        });
+        if (stamped) pendingRegradedProgressMap.set(`${p.moduleId}__${p.userId}`, p);
+      });
+    }
+    mod.passThreshold = clamped;
+    return regradeAllProgressForModule(mod);
+  }
+
   function applyGlobalAdminSettings(newPin, newThresh) {
     const cleanPin = String(newPin || "").trim() || "Nvs123456";
     const clampedThresh = Math.max(10, Math.min(100, Number(newThresh) || 80));
     if (!db.meta) db.meta = {};
+    const prevDefThresh = Number(db.meta.defaultPassThreshold || 80);
+    const nowIso = new Date().toISOString();
+    if (clampedThresh > prevDefThresh) {
+      db.meta.priorPassThreshold = prevDefThresh;
+      db.meta.thresholdEffectiveFrom = nowIso;
+    }
+    db.meta.thresholdPolicyVersion = Math.max(1, Number(db.meta.thresholdPolicyVersion || 0));
     db.meta.adminPin = cleanPin;
     db.meta.defaultPassThreshold = clampedThresh;
 
     let regradedLearners = 0;
     (db.modules || []).forEach(m => {
-      m.passThreshold = clampedThresh;
-      regradedLearners += regradeAllProgressForModule(m);
+      regradedLearners += setModulePassThresholdWithGrandfather(m, clampedThresh, nowIso);
     });
 
     const modalPin = document.getElementById("settingAdminPin");
@@ -606,17 +659,18 @@
     triggerAutoSave(true, true);
     renderAll();
     const extraNote = regradedLearners > 0
-      ? `\nĐã cập nhật lại trạng thái Đạt/Chưa đạt cho ${regradedLearners} bản ghi kết quả học viên.`
+      ? `\nĐã cập nhật lại ${regradedLearners} bản ghi kết quả học viên (giữ nguyên Đạt cho các bài đã đạt chuẩn cũ trước thời điểm thay đổi).`
       : "";
-    alert(`✓ Đã lưu Mã PIN Admin & áp dụng ngưỡng điểm Đạt ${clampedThresh}% cho toàn bộ ${(db.modules || []).length} học phần!${extraNote}`);
+    alert(`✓ Đã lưu Mã PIN Admin & áp dụng ngưỡng điểm Đạt ${clampedThresh}% từ thời điểm này cho toàn bộ ${(db.modules || []).length} học phần (các bài đã đạt trước đó được giữ nguyên)!${extraNote}`);
   }
 
   function regradeAllProgressForModule(mod) {
     if (!mod || !Array.isArray(db.progress)) return 0;
     const defThr = (db.meta && db.meta.defaultPassThreshold) || 80;
+    const thrOpts = getThresholdRegradeOptions(db);
     let updatedCount = 0;
     db.progress.forEach(p => {
-      if (p && p.moduleId === mod.id && window.NovaQuizParser.regradeProgressRecordForModule(p, mod, defThr)) {
+      if (p && p.moduleId === mod.id && window.NovaQuizParser.regradeProgressRecordForModule(p, mod, defThr, thrOpts)) {
         pendingRegradedProgressMap.set(`${p.moduleId}__${p.userId}`, p);
         updatedCount += 1;
       }
@@ -758,7 +812,7 @@
         }
       }
 
-      if (upgradeCoreModulesIfNeeded(db) || ensureQuizAnswerFixesIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
+      if (upgradeCoreModulesIfNeeded(db) || ensureQuizAnswerFixesIfNeeded(db) || ensureThresholdPolicyIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
         didCloudUpdateConfig = true;
         triggerAutoSave(true, true);
       }
@@ -808,10 +862,11 @@
 
       if (didCloudUpdateConfig && Array.isArray(db.modules)) {
         const defThr = (db.meta && db.meta.defaultPassThreshold) || 80;
+        const thrOpts = getThresholdRegradeOptions(db);
         db.modules.forEach(m => {
           (db.progress || []).forEach(p => {
             if (p && p.moduleId === m.id) {
-              window.NovaQuizParser.regradeProgressRecordForModule(p, m, defThr);
+              window.NovaQuizParser.regradeProgressRecordForModule(p, m, defThr, thrOpts);
             }
           });
         });
@@ -1839,6 +1894,7 @@
       correctCount,
       totalCount: qList.length,
       passed,
+      passThreshold: thresh,
       tabSwitches: examTabSwitchCount,
       timeSpentSec,
       note: autoReason || "",
@@ -3929,8 +3985,7 @@
         if (!canCurrentUserEditModule(mod)) return;
         const n = Number(thrInp.value);
         if (n >= 10 && n <= 100 && mod.passThreshold !== n) {
-          mod.passThreshold = n;
-          regradeAllProgressForModule(mod);
+          setModulePassThresholdWithGrandfather(mod, n);
           triggerAutoSave(false, true);
         }
       };
@@ -4135,8 +4190,7 @@
     if (thrEl && Number(thrEl.value) >= 10 && Number(thrEl.value) <= 100) {
       const nextThr = Number(thrEl.value);
       if (mod.passThreshold !== nextThr) {
-        mod.passThreshold = nextThr;
-        regradeAllProgressForModule(mod);
+        setModulePassThresholdWithGrandfather(mod, nextThr);
       }
     }
     mod.title = document.getElementById("upModTitle").value.trim() || mod.title || "Bài học mới";

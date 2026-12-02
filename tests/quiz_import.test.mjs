@@ -248,6 +248,28 @@ test("regradeProgressRecordForModule recalculates historical scores when answer 
   parser.regradeProgressRecordForModule(legCopy, { ...mod, passThreshold: 100 }, 100);
   assert.strictEqual(legCopy.passed, false);
   assert.strictEqual(legCopy.attempts[0].passed, false);
+
+  // Grandfathered pre-cutoff attempts stay passed under prior threshold (80%), while new attempts require 100%
+  const cutoff = "2026-12-02T04:05:00.000Z";
+  const grandfatheredProg = {
+    moduleId: "mod-test",
+    userId: "sale-3",
+    bestScore: 90,
+    passed: true,
+    attempts: [
+      { id: "att-new", timestamp: "2026-12-02T04:10:00.000Z", score: 90, passed: false, passThreshold: 100 },
+      { id: "att-old", timestamp: "2026-12-02T03:15:30.000Z", score: 90, passed: true }
+    ]
+  };
+  parser.regradeProgressRecordForModule(
+    grandfatheredProg,
+    { ...mod, passThreshold: 100 },
+    100,
+    { effectiveFrom: cutoff, priorPassThreshold: 80 }
+  );
+  assert.strictEqual(grandfatheredProg.attempts[0].passed, false, "Attempt after cutoff must require 100%");
+  assert.strictEqual(grandfatheredProg.attempts[1].passed, true, "Attempt before cutoff must stay passed at >=80%");
+  assert.strictEqual(grandfatheredProg.passed, true, "Module passed prior to cutoff must remain passed");
 });
 
 console.log(`\nAll ${passed} quiz import regression tests passed!`);
