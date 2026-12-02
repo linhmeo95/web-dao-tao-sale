@@ -312,11 +312,14 @@
     return "sale";
   }
 
+  function isPreviewLearnerMode() {
+    return !currentUser || currentUser.role !== "sale";
+  }
+
   function getEffectiveLearnerUser() {
     if (impersonatedSaleUser) return impersonatedSaleUser;
     if (currentUser && currentUser.role === "sale") return currentUser;
-    const firstSale = (db.users || []).find(u => u.role === "sale");
-    return firstSale || { id: "preview-sale", name: "Học Viên (Xem thử)", role: "sale" };
+    return { id: "preview-sale", name: "Học Viên (Xem thử)", role: "sale", isPreview: true };
   }
 
   function getVisibleModulesForLearner() {
@@ -559,6 +562,20 @@
   }
 
   function getOrCreateProgress(userId, userName, moduleId) {
+    if (!userId || userId === "preview-sale") {
+      return {
+        id: `prog__${moduleId}__preview-sale`,
+        userId: "preview-sale",
+        userName: userName || "Học Viên (Xem thử)",
+        moduleId,
+        docViewed: false,
+        docViewedAt: null,
+        bestScore: 0,
+        passed: false,
+        attempts: [],
+        updatedAt: new Date().toISOString()
+      };
+    }
     if (!Array.isArray(db.progress)) db.progress = [];
     let prog = db.progress.find(p => p.userId === userId && p.moduleId === moduleId);
     if (!prog) {
@@ -1187,7 +1204,7 @@
           payload: specificProg,
           updated_at: new Date().toISOString()
         });
-      } else if (currentUser && currentModuleId) {
+      } else if (currentUser && currentUser.role === "sale" && currentModuleId) {
         const learner = getEffectiveLearnerUser();
         const curProg = (db.progress || []).find(p => p.userId === learner.id && p.moduleId === currentModuleId);
         if (curProg) {
@@ -1984,6 +2001,7 @@
     const score = qList.length > 0 ? Math.round((correctCount * 100) / qList.length) : 0;
     const passed = score >= thresh;
 
+    const previewOnly = isPreviewLearnerMode() || !prog || prog.userId === "preview-sale";
     const attemptRecord = {
       id: "att-" + Date.now().toString(36),
       timestamp: new Date().toISOString(),
@@ -1994,9 +2012,26 @@
       passThreshold: thresh,
       tabSwitches: examTabSwitchCount,
       timeSpentSec,
-      note: autoReason || "",
+      note: previewOnly
+        ? ((autoReason ? `${autoReason} · ` : "") + "Thi thử (Không lưu vào hồ sơ Học Viên)")
+        : (autoReason || ""),
       answers: { ...currentQuizAnswers }
     };
+
+    currentQuizSubmittedResult = attemptRecord;
+    activeQuizQuestionIndex = 0;
+
+    if (previewOnly) {
+      logUserActivity(
+        "preview_exam",
+        `Thi thử bài trắc nghiệm (${passed ? "ĐẠT" : "CHƯA ĐẠT"}: ${score}%)`,
+        `Đúng ${correctCount}/${qList.length} câu · Chế độ Xem thử (Không ghi hồ sơ HV)`,
+        mod.code
+      );
+      renderSaleWorkspace();
+      renderSidebar();
+      return;
+    }
 
     prog.docViewed = true;
     if (!Array.isArray(prog.attempts)) prog.attempts = [];
@@ -2005,8 +2040,6 @@
     if (passed) prog.passed = true;
     prog.updatedAt = new Date().toISOString();
 
-    currentQuizSubmittedResult = attemptRecord;
-    activeQuizQuestionIndex = 0;
     logUserActivity(
       "submit_exam",
       `Nộp bài trắc nghiệm (${passed ? "ĐẠT" : "CHƯA ĐẠT"}: ${score}%)`,
@@ -2161,8 +2194,8 @@
       if (currentUser && (currentUser.role === "admin" || currentUser.role === "uploader")) {
         impBanner.classList.remove("hidden");
         impText.innerHTML = impersonatedSaleUser
-          ? `Đang xem giao diện của Học Viên: <strong>${escapeHtml(impersonatedSaleUser.name)}</strong>`
-          : `Đang xem thử giao diện của <strong>Học Viên</strong>`;
+          ? `Đang xem giao diện của Học Viên: <strong>${escapeHtml(impersonatedSaleUser.name)}</strong> <span style="opacity:0.85;font-weight:500;">(Chế độ xem thử — thi thử không lưu vào hồ sơ HV)</span>`
+          : `Đang ở <strong>Chế độ Xem thử (Học Viên)</strong> — bài đọc &amp; thi thử không ghi vào hồ sơ Học Viên`;
         btnExitImp.onclick = () => {
           if (!isCurrentUserUploaderOrAdmin()) {
             impersonatedSaleUser = null;

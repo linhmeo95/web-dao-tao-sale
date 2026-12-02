@@ -3399,7 +3399,7 @@
     {
       "id": "mod-mwyg98f2-i3b",
       "code": "HP10",
-      "title": "Phân tích bài lớn 62: Bé học cách sắp xếp sách vở gọn gàng",
+      "title": "Phân tích bài lớn 61: Bé học cách sắp xếp sách vở gọn gàng",
       "status": "published",
       "authorId": "up-huongdt",
       "category": "Phân tích bài lớn 62: Bé học cách sắp xếp sách vở gọn gàng",
@@ -6173,8 +6173,8 @@
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-12-02T06:56:25.634Z",
-      "regradedAt": "2026-12-02T04:26:51.060Z"
+      "updatedAt": "2026-12-02T08:13:24.191Z",
+      "regradedAt": "2026-12-02T08:13:24.191Z"
     },
     {
       "id": "prog__mod-mwycidb6-m1t__sale-haunt",
@@ -6193,40 +6193,6 @@
       "passed": true,
       "userId": "sale-haunt",
       "attempts": [
-        {
-          "id": "att-mx5sfw4r",
-          "note": "",
-          "score": 100,
-          "passed": true,
-          "answers": {
-            "imp-tbl-1795766721428-1": 1,
-            "imp-tbl-1795766721428-2": 3,
-            "imp-tbl-1795766721428-3": 0,
-            "imp-tbl-1795766721428-4": 0,
-            "imp-tbl-1795766721428-5": 1,
-            "imp-tbl-1795766721428-6": 3,
-            "imp-tbl-1795766721428-7": 0,
-            "imp-tbl-1795766721428-8": 2,
-            "imp-tbl-1795766721428-9": 0,
-            "imp-tbl-1795766721428-10": 1,
-            "imp-tbl-1795766721428-11": 3,
-            "imp-tbl-1795766721428-12": 2,
-            "imp-tbl-1795766721428-13": 1,
-            "imp-tbl-1795766721428-14": 0,
-            "imp-tbl-1795766721428-15": 2,
-            "imp-tbl-1795766721428-16": 1,
-            "imp-tbl-1795766721428-17": 3,
-            "imp-tbl-1795766721428-18": 0,
-            "imp-tbl-1795766721428-19": 2,
-            "imp-tbl-1795766721428-20": 3
-          },
-          "timestamp": "2026-12-02T07:12:08.811Z",
-          "totalCount": 20,
-          "tabSwitches": 0,
-          "correctCount": 20,
-          "timeSpentSec": 500,
-          "passThreshold": 100
-        },
         {
           "id": "att-mx5lqz9m",
           "note": "",
@@ -6300,8 +6266,8 @@
       "userName": "Nguyễn Thị Hậu",
       "bestScore": 100,
       "docViewed": true,
-      "updatedAt": "2026-12-02T07:12:08.811Z",
-      "regradedAt": "2026-12-02T06:55:37.338Z",
+      "updatedAt": "2026-12-02T08:13:34.236Z",
+      "regradedAt": "2026-12-02T08:13:34.236Z",
       "docViewedAt": "2026-12-02T03:55:56.140Z"
     },
     {
