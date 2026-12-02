@@ -596,6 +596,81 @@
   let pendingRegradedProgressMap = new Map();
   let lastPresenceSentAt = 0;
   let lastPresenceSentText = "";
+  let autoOpenedUploaderNoticeForSession = false;
+  let lastAutoPopupBugCount = 0;
+
+  function getOpenUploaderNotices() {
+    return (Array.isArray(db.bugReports) ? db.bugReports : []).filter(b => b && b.status !== "resolved");
+  }
+
+  function executeDuplicateCleanupFromNotice(bug) {
+    if (!bug || !Array.isArray(db.modules)) return false;
+    const modHp07Empty = db.modules.find(m => m && m.id === "mod-mwx7zi64");
+    const modHp05Merged = db.modules.find(m => m && m.id === "mod-05-ptbaihay-kb");
+    const modHp7Full = db.modules.find(m => m && m.id === "mod-mwycidb6-m1t");
+    const nowIso = new Date().toISOString();
+
+    if (modHp07Empty) {
+      modHp07Empty.status = "draft";
+      modHp07Empty.updatedAt = nowIso;
+    }
+    if (modHp05Merged) {
+      modHp05Merged.status = "draft";
+      modHp05Merged.updatedAt = nowIso;
+    }
+    if (modHp7Full) {
+      modHp7Full.code = "HP07";
+      modHp7Full.updatedAt = nowIso;
+    }
+
+    if (!Array.isArray(bug.replies)) bug.replies = [];
+    const actorName = currentUser ? currentUser.name : "Đinh Thị Hương";
+    bug.replies.push({
+      id: "rep-" + Date.now().toString(36),
+      authorId: currentUser ? currentUser.id : "up-huongdt",
+      authorName: actorName,
+      authorRole: currentUser ? currentUser.role : "uploader",
+      text: "Đồng ý! Đã tự động ẩn về Nháp bản HP07 (0 câu) & HP05 gộp (40 câu), và đổi mã HP7 -> HP07.",
+      createdAt: nowIso
+    });
+    bug.status = "resolved";
+    bug.resolvedBy = `${actorName} (Xác nhận tự động xử lý)`;
+    bug.resolvedAt = nowIso;
+    bug.updatedAt = nowIso;
+
+    if (!db.meta) db.meta = {};
+    db.meta.bugsModified = true;
+    db.meta.updatedAt = nowIso;
+    dirtyBugReports = true;
+    logUserActivity("cleanup_duplicate_modules", "Xác nhận dọn học phần trùng & chuẩn hóa mã HP07", "Ẩn HP07 (0 câu), ẩn HP05 gộp (40 câu), đổi HP7 -> HP07");
+    triggerAutoSave(true, true);
+    renderTopBar();
+    renderBugReportsPanelInto("bugModalListView");
+    renderBugReportsPanelInto("uploaderBugsContainer");
+    renderAll();
+    const dlg = document.getElementById("bugReportDialog");
+    if (dlg && dlg.open) dlg.close();
+    alert("✓ Đã xử lý hoàn tất! Bản HP07 (0 câu) và HP05 gộp (40 câu) đã được ẩn về Nháp, bài Nhỡ 4,5 (20 câu) đã đổi thành mã HP07. Toàn bộ điểm học viên đã đạt vẫn được giữ nguyên.");
+    return true;
+  }
+
+  function maybeAutoPopupUploaderNotices() {
+    if (!currentUser || currentUser.role !== "uploader" || activeWorkspaceView !== "uploader") return;
+    const openNotices = getOpenUploaderNotices();
+    if (openNotices.length === 0) return;
+    if (autoOpenedUploaderNoticeForSession && openNotices.length <= lastAutoPopupBugCount) return;
+
+    const anyOpenDialog = Array.from(document.querySelectorAll("dialog")).some(d => d.open);
+    if (anyOpenDialog) return;
+
+    autoOpenedUploaderNoticeForSession = true;
+    lastAutoPopupBugCount = openNotices.length;
+    bugStatusFilter = "OPEN";
+    openBugReportModal({
+      initialTab: "list",
+      customTitle: `🔔 Thông báo mới cần xác nhận (${openNotices.length})`
+    });
+  }
 
   function getModulePassThreshold(mod) {
     return Number((mod && mod.passThreshold) || (db.meta && db.meta.defaultPassThreshold) || 80);
@@ -878,6 +953,18 @@
       }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (Array.isArray(cloudBugReports)) {
+        renderTopBar();
+        if (activeWorkspaceView === "uploader") {
+          const alertBanner = document.getElementById("uploaderAlertBanner");
+          const openCnt = getOpenUploaderNotices().length;
+          if (alertBanner) {
+            alertBanner.classList.toggle("hidden", openCnt === 0);
+            alertBanner.style.display = openCnt > 0 ? "flex" : "none";
+          }
+          maybeAutoPopupUploaderNotices();
+        }
+      }
       if (forceRender || (!isUserTyping() && activeWorkspaceView !== "uploader" && (didCloudUpdateConfig || activeWorkspaceView === "admin"))) {
         renderAll();
       }
@@ -1258,9 +1345,12 @@
         if (ownMod) currentModuleId = ownMod.id;
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
         lastCloudSyncUpdatedAt = "";
+        autoOpenedUploaderNoticeForSession = false;
+        lastAutoPopupBugCount = 0;
         logUserActivity("login", "Đăng nhập hệ thống", "Vai trò: Đào tạo");
         fetchCloudDb(true);
         renderAll();
+        maybeAutoPopupUploaderNotices();
       });
     }
 
@@ -1296,6 +1386,8 @@
         lastCloudSyncUpdatedAt = "";
         lastPresenceSentAt = 0;
         lastPresenceSentText = "";
+        autoOpenedUploaderNoticeForSession = false;
+        lastAutoPopupBugCount = 0;
         ["authSalePin", "authUploaderPin", "authAdminPin"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.value = "";
@@ -3903,6 +3995,29 @@
     const canEdit = canCurrentUserEditModule(mod);
     const canSelfApprove = canUserSelfApprove(currentUser);
     const canPublish = canEdit && canSelfApprove;
+
+    const alertBanner = document.getElementById("uploaderAlertBanner");
+    const alertTextEl = document.getElementById("lblUploaderAlertText");
+    const btnOpenAlert = document.getElementById("btnUploaderOpenAlertModal");
+    const openNotices = getOpenUploaderNotices();
+    if (alertBanner) {
+      const hasOpen = openNotices.length > 0;
+      alertBanner.classList.toggle("hidden", !hasOpen);
+      alertBanner.style.display = hasOpen ? "flex" : "none";
+      if (hasOpen && alertTextEl) {
+        const firstNotice = openNotices[0];
+        alertTextEl.innerHTML = `<strong>Có ${openNotices.length} thông báo chờ xác nhận:</strong> ${escapeHtml(firstNotice.targetContext || firstNotice.description || "Báo lỗi / góp ý mới")}`;
+      }
+      if (btnOpenAlert) {
+        btnOpenAlert.onclick = () => {
+          bugStatusFilter = "OPEN";
+          openBugReportModal({
+            initialTab: "list",
+            customTitle: `🔔 Thông báo cần Đào tạo xác nhận (${openNotices.length})`
+          });
+        };
+      }
+    }
 
     const roBanner = document.getElementById("upReadOnlyNoticeBanner");
     const roAuthor = document.getElementById("lblReadOnlyBannerAuthor");
@@ -7835,6 +7950,17 @@
                 </div>
               ` : ""}
 
+              ${(currentUser && currentUser.role !== "sale" && !isResolved && (b.actionType === "cleanup_dup_hp07_hp05" || b.id === "bug-msg-huongdt-dup-modules")) ? `
+                <div style="margin-top:4px;padding:10px 12px;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div style="font-size:12.5px;color:#065F46;line-height:1.45;">
+                    <strong>Xử lý nhanh 1 chạm:</strong> Ẩn về Nháp bản <code>HP07 (0 câu)</code> &amp; <code>HP05 gộp (40 câu)</code>, đồng thời đổi mã <code>HP7 → HP07</code> (giữ nguyên toàn bộ điểm học viên đã đạt).
+                  </div>
+                  <button type="button" class="btn-primary" style="background:#059669;border-color:#059669;padding:7px 14px;font-size:13px;" data-bug-auto-cleanup="${escapeHtml(b.id)}">
+                    ✓ Đồng ý — Tự động xử lý ngay
+                  </button>
+                </div>
+              ` : ""}
+
               ${(currentUser && currentUser.role !== "sale") ? `
                 <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
                   <input type="text" class="input-control" data-bug-reply-input="${escapeHtml(b.id)}" placeholder="Nhập phản hồi hoặc xác nhận tại đây..." style="flex:1;padding:7px 10px;font-size:13px;">
@@ -7956,6 +8082,16 @@
       };
     });
 
+    container.querySelectorAll("[data-bug-auto-cleanup]").forEach(btn => {
+      btn.onclick = () => {
+        const bug = (db.bugReports || []).find(item => item.id === btn.dataset.bugAutoCleanup);
+        if (!bug) return;
+        if (confirm("Xác nhận: Hệ thống sẽ ẩn về Nháp bản HP07 (0 câu) và bản HP05 gộp (40 câu), đồng thời đổi mã HP7 thành HP07 (giữ nguyên toàn bộ điểm học viên đã đạt). Chị đồng ý chứ?")) {
+          executeDuplicateCleanupFromNotice(bug);
+        }
+      };
+    });
+
     container.querySelectorAll("[data-bug-reply-send]").forEach(btn => {
       const submitReply = () => {
         const bugId = btn.dataset.bugReplySend;
@@ -8067,6 +8203,10 @@
 
   function openBugReportModal(prefill = {}) {
     const mod = getCurrentModule();
+    const dlgTitleEl = document.getElementById("bugReportDialogTitle");
+    if (dlgTitleEl) {
+      dlgTitleEl.textContent = prefill.customTitle || "Báo lỗi & Phản hồi (Câu hỏi / Tài liệu / Hệ thống)";
+    }
     const defaultTarget = prefill.targetContext || (mod ? `${mod.code} — ${mod.title}` : "Hệ thống Cẩm nang Tư vấn");
     pendingBugContextMeta = {
       moduleId: prefill.moduleId !== undefined ? prefill.moduleId : (mod ? mod.id : ""),
@@ -8367,6 +8507,7 @@
       renderBranchMindmapDrawer();
       renderSidebar();
       renderUploaderWorkspace();
+      maybeAutoPopupUploaderNotices();
     } else {
       activeWorkspaceView = "sale";
       sidebar.classList.remove("hidden");
