@@ -7817,6 +7817,31 @@
                 </div>
               ` : ""}
 
+              ${Array.isArray(b.replies) && b.replies.length > 0 ? `
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:9px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;">
+                  <div style="font-size:11.5px;font-weight:700;color:#475569;">Trao đổi / Phản hồi (${b.replies.length}):</div>
+                  ${b.replies.map(rp => {
+                    const rpTime = rp.createdAt ? new Date(rp.createdAt).toLocaleString("vi-VN") : "";
+                    const rpRole = rp.authorRole === "admin" ? "Admin" : (rp.authorRole === "uploader" ? "Đào tạo" : "Học Viên");
+                    return `
+                      <div style="font-size:13px;line-height:1.5;color:#0F172A;background:#FFFFFF;border:1px solid #E2E8F0;padding:7px 10px;border-radius:7px;">
+                        <div style="font-size:11.5px;color:#64748B;margin-bottom:2px;">
+                          <strong style="color:#C2410C;">${escapeHtml(rp.authorName || "")}</strong> (${rpRole}) · ${escapeHtml(rpTime)}
+                        </div>
+                        <div style="white-space:pre-line;">${escapeHtml(rp.text || "")}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : ""}
+
+              ${(currentUser && currentUser.role !== "sale") ? `
+                <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+                  <input type="text" class="input-control" data-bug-reply-input="${escapeHtml(b.id)}" placeholder="Nhập phản hồi hoặc xác nhận tại đây..." style="flex:1;padding:7px 10px;font-size:13px;">
+                  <button type="button" class="btn-row-act save" data-bug-reply-send="${escapeHtml(b.id)}">Gửi phản hồi</button>
+                </div>
+              ` : ""}
+
               <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:4px;">
                 ${(b.moduleId && currentUser && currentUser.role !== "sale") ? `
                   <button type="button" class="btn-row-act" data-bug-goto-edit="${escapeHtml(b.id)}">
@@ -7929,6 +7954,45 @@
         if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
         if (activeWorkspaceView === "admin") renderAdminWorkspace();
       };
+    });
+
+    container.querySelectorAll("[data-bug-reply-send]").forEach(btn => {
+      const submitReply = () => {
+        const bugId = btn.dataset.bugReplySend;
+        const bug = (db.bugReports || []).find(item => item.id === bugId);
+        const inp = container.querySelector(`[data-bug-reply-input="${bugId}"]`);
+        const text = inp ? inp.value.trim() : "";
+        if (!bug || !text) return;
+        if (!Array.isArray(bug.replies)) bug.replies = [];
+        bug.replies.push({
+          id: "rep-" + Date.now().toString(36),
+          authorId: currentUser ? currentUser.id : "admin",
+          authorName: currentUser ? currentUser.name : "Admin",
+          authorRole: currentUser ? currentUser.role : "admin",
+          text,
+          createdAt: new Date().toISOString()
+        });
+        bug.updatedAt = new Date().toISOString();
+        if (!db.meta) db.meta = {};
+        db.meta.bugsModified = true;
+        dirtyBugReports = true;
+        logUserActivity("reply_bug", "Phản hồi trao đổi trên báo lỗi", `${bug.targetContext || ""}: ${text.slice(0, 60)}`);
+        triggerAutoSave(true, false);
+        renderTopBar();
+        renderBugReportsPanelInto(containerId);
+        if (containerId !== "bugModalListView") renderBugReportsPanelInto("bugModalListView");
+        if (activeWorkspaceView === "admin") renderAdminWorkspace();
+      };
+      btn.onclick = submitReply;
+      const inpEl = container.querySelector(`[data-bug-reply-input="${btn.dataset.bugReplySend}"]`);
+      if (inpEl) {
+        inpEl.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitReply();
+          }
+        };
+      }
     });
 
     container.querySelectorAll("[data-bug-delete]").forEach(btn => {

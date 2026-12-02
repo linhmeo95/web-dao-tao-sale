@@ -4,7 +4,7 @@
     "adminPin": "Nvs123456",
     "defaultPassThreshold": 100,
     "version": 1,
-    "updatedAt": "2026-12-02T04:45:26.710Z",
+    "updatedAt": "2026-12-02T04:46:11.548Z",
     "rosterVersion": 3,
     "coreModulesVersion": 4,
     "localModified": true,
@@ -6265,8 +6265,8 @@
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-12-02T04:45:26.719Z",
-      "regradedAt": "2026-12-02T04:45:26.719Z"
+      "updatedAt": "2026-12-02T04:45:19.094Z",
+      "regradedAt": "2026-12-02T04:45:19.094Z"
     },
     {
       "id": "prog__mod-mwx8lwo5__sale-haunt",
@@ -6514,7 +6514,7 @@
       "userId": "admin",
       "moduleId": "mod-01-tong-quan",
       "userName": "Admin",
-      "lastSeenAt": "2026-12-02T04:27:41.889Z",
+      "lastSeenAt": "2026-12-02T04:46:02.090Z",
       "moduleCode": "HP01",
       "statusText": "Đang xem Admin: Bảng tiến độ Học Viên"
     },
@@ -6557,7 +6557,7 @@
   },
   "activityLogs": [
     {
-      "id": "act-mx5mkuaf-x7td",
+      "id": "act-mx5n86oo-q3rf",
       "userId": "admin",
       "userName": "Admin",
       "role": "admin",
@@ -6565,7 +6565,18 @@
       "actionLabel": "Đăng nhập hệ thống",
       "detail": "Vai trò: Admin",
       "moduleCode": "",
-      "timestamp": "2026-12-02T04:28:02.007Z"
+      "timestamp": "2026-12-02T04:46:11.160Z"
+    },
+    {
+      "id": "act-mx5mkuaf-x7td",
+      "role": "admin",
+      "detail": "Vai trò: Admin",
+      "userId": "admin",
+      "userName": "Admin",
+      "timestamp": "2026-12-02T04:28:02.007Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
     },
     {
       "id": "act-mx5m1prp-2ood",
@@ -8194,20 +8205,30 @@
       "actionType": "save_module",
       "moduleCode": "HP06",
       "actionLabel": "Lưu cập nhật học phần"
-    },
-    {
-      "id": "act-mwx7nmgn-h4ft",
-      "role": "uploader",
-      "detail": "HP05: Phân tích bài bé 56: bé học cách vui chơi an toàn dưới nắng (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:08:08.183Z",
-      "actionType": "submit_review",
-      "moduleCode": "HP05",
-      "actionLabel": "Gửi học phần chờ Admin duyệt"
     }
   ],
   "bugReports": [
+    {
+      "id": "bug-msg-huongdt-dup-modules",
+      "status": "open",
+      "category": "Góp ý bổ sung nội dung",
+      "moduleId": "mod-mwx7zi64",
+      "moduleCode": "HP07",
+      "moduleTitle": "Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu",
+      "targetContext": "Gửi tác giả Đinh Thị Hương — Xác nhận 2 học phần trùng/trống (HP07 & HP05)",
+      "reporterId": "admin",
+      "reporterName": "Admin (Phạm Mỹ Linh)",
+      "reporterRole": "admin",
+      "questionId": null,
+      "questionIndex": null,
+      "screenshotDataUrl": "",
+      "replies": [],
+      "createdAt": "2026-12-02T06:54:44.904Z",
+      "updatedAt": "2026-12-02T06:54:44.904Z",
+      "resolvedBy": "",
+      "resolvedAt": null,
+      "description": "Chào chị Đinh Thị Hương,\n\nKhi rà soát danh sách các học phần đang hiển thị cho Học Viên, hệ thống phát hiện 2 học phần thuộc tài khoản của chị đang bị trùng/thiếu câu hỏi:\n1) Bài Nhỡ 4,5 (Đặt mục tiêu): có bản HP07 đang 0 câu hỏi (tạo lúc 14:02 ngày 27/11) và bản HP7 đã có đủ 20 câu hỏi (tạo lúc 14:45 ngày 27/11), cả hai đều đang bật Xuất bản.\n2) Cụm Hỏa hoạn & Chống nắng: có bản HP05 gộp 40 câu (chứa cả 20 câu bài 38,39 Hỏa hoạn và 20 câu bài 56 Chống nắng), trong khi đã có 2 bài tách riêng HP05 (20 câu bài 56) và HP06 (20 câu bài 38,39).\n\nChị xác nhận giúp xem hệ thống có thể ẩn về Nháp (hoặc xóa) bản HP07 (0 câu) và bản HP05 gộp (40 câu), đồng thời đổi mã HP7 thành HP07 cho đồng bộ không ạ? Chị có thể gõ phản hồi trực tiếp ở ô bên dưới nhé!"
+    },
     {
       "id": "bug-mwyq78lj-232n",
       "status": "resolved",
