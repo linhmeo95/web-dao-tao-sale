@@ -4,7 +4,7 @@
     "adminPin": "Nvs123456",
     "defaultPassThreshold": 100,
     "version": 1,
-    "updatedAt": "2026-12-02T04:11:45.875Z",
+    "updatedAt": "2026-12-02T04:13:10.103Z",
     "rosterVersion": 3,
     "coreModulesVersion": 4,
     "localModified": true,
@@ -6452,13 +6452,13 @@
       "moduleId": "mod-mwx7fnso",
       "docViewed": true,
       "docViewedAt": "2026-12-02T03:02:56.968Z",
-      "bestScore": 85,
+      "bestScore": 90,
       "passed": false,
       "attempts": [
         {
           "id": "att-mx5jzkrw",
           "note": "",
-          "score": 85,
+          "score": 90,
           "passed": false,
           "answers": {
             "imp-tbl-1795762631496-1": 1,
@@ -6485,23 +6485,23 @@
           "timestamp": "2026-12-02T03:15:30.668Z",
           "totalCount": 20,
           "tabSwitches": 0,
-          "correctCount": 17,
+          "correctCount": 18,
           "timeSpentSec": 752
         }
       ],
-      "updatedAt": "2026-12-02T04:06:10.824Z",
-      "regradedAt": "2026-12-02T04:06:10.824Z"
+      "updatedAt": "2026-12-02T04:22:38.798Z",
+      "regradedAt": "2026-12-02T04:22:38.798Z"
     }
   ],
   "presence": {
     "admin": {
-      "userId": "admin",
-      "userName": "Admin",
       "role": "admin",
-      "statusText": "Đang xem mục Trắc nghiệm HP02",
-      "moduleId": "mod-02-nen-tang-sp",
-      "moduleCode": "HP02",
-      "lastSeenAt": "2026-12-02T04:08:16.497Z"
+      "userId": "admin",
+      "moduleId": "mod-mwx7fnso",
+      "userName": "Admin",
+      "lastSeenAt": "2026-12-02T04:12:35.324Z",
+      "moduleCode": "HP05",
+      "statusText": "Đang xem Admin: Bảng tiến độ Học Viên"
     },
     "up-huongdt": {
       "role": "uploader",
@@ -6533,24 +6533,35 @@
     "sale-haunt": {
       "role": "sale",
       "userId": "sale-haunt",
-      "moduleId": "mod-02-nen-tang-sp",
+      "moduleId": "mod-01-tong-quan",
       "userName": "Nguyễn Thị Hậu",
-      "lastSeenAt": "2026-12-02T04:08:51.064Z",
-      "moduleCode": "HP02",
-      "statusText": "Đăng nhập hệ thống"
+      "lastSeenAt": "2026-12-02T04:12:55.476Z",
+      "moduleCode": "HP01",
+      "statusText": "Đang đọc tài liệu HP01 (Mục 1)"
     }
   },
   "activityLogs": [
     {
-      "id": "act-mx5lw67s-txmz",
-      "userId": "sale-haunt",
-      "userName": "Nguyễn Thị Hậu",
-      "role": "sale",
+      "id": "act-mx5m1prp-2ood",
+      "userId": "admin",
+      "userName": "Admin",
+      "role": "admin",
       "actionType": "login",
       "actionLabel": "Đăng nhập hệ thống",
-      "detail": "Vai trò: Học Viên",
+      "detail": "Vai trò: Admin",
       "moduleCode": "",
-      "timestamp": "2026-12-02T04:08:51.064Z"
+      "timestamp": "2026-12-02T04:13:09.685Z"
+    },
+    {
+      "id": "act-mx5lw67s-txmz",
+      "role": "sale",
+      "detail": "Vai trò: Học Viên",
+      "userId": "sale-haunt",
+      "userName": "Nguyễn Thị Hậu",
+      "timestamp": "2026-12-02T04:08:51.064Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
     },
     {
       "id": "act-mx5lumn8-v53x",
@@ -8179,17 +8190,6 @@
       "actionType": "create_module",
       "moduleCode": "HP06",
       "actionLabel": "Tạo học phần mới"
-    },
-    {
-      "id": "act-mwx7lia1-8kx6",
-      "role": "uploader",
-      "detail": "HP05: Học phần mới HP05: Tài liệu Đào tạo Sale (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:06:29.449Z",
-      "actionType": "submit_review",
-      "moduleCode": "HP05",
-      "actionLabel": "Gửi học phần chờ Admin duyệt"
     }
   ],
   "bugReports": [
