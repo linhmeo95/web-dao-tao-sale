@@ -153,6 +153,7 @@
             ? JSON.parse(JSON.stringify(fresh.lessonQuickQuizzes))
             : undefined,
           structuredData: fresh.structuredData ? JSON.parse(JSON.stringify(fresh.structuredData)) : m.structuredData,
+          passThreshold: (targetDb.meta && targetDb.meta.defaultPassThreshold) || m.passThreshold || fresh.passThreshold || 80,
           updatedAt: fresh.updatedAt || new Date().toISOString()
         };
       }
@@ -162,6 +163,33 @@
     targetDb.meta.coreModulesVersion = targetCoreVer;
     targetDb.meta.updatedAt = new Date().toISOString();
     return true;
+  }
+
+  function ensureQuizAnswerFixesIfNeeded(targetDb) {
+    if (!targetDb || !Array.isArray(targetDb.modules)) return false;
+    if (!targetDb.meta) targetDb.meta = {};
+    if ((targetDb.meta.quizAnswerFixVersion || 0) >= 1) return false;
+
+    let patched = false;
+    const hp10 = targetDb.modules.find(m => m && m.id === "mod-mwyg98f2-i3b");
+    if (hp10 && Array.isArray(hp10.questions) && hp10.questions[2] && Number(hp10.questions[2].correctIndex) !== 0) {
+      hp10.questions[2].correctIndex = 0;
+      patched = true;
+    }
+    ["mod-mwx7fnso", "mod-05-ptbaihay-kb"].forEach(mid => {
+      const m = targetDb.modules.find(x => x && x.id === mid);
+      if (m && Array.isArray(m.questions)) {
+        m.questions.forEach(q => {
+          if (q && /vùng da hở trọng yếu/i.test(q.question || "") && Number(q.correctIndex) !== 2) {
+            q.correctIndex = 2;
+            patched = true;
+          }
+        });
+      }
+    });
+    targetDb.meta.quizAnswerFixVersion = 1;
+    if (patched) targetDb.meta.updatedAt = new Date().toISOString();
+    return patched;
   }
 
   function loadInitialDb() {
@@ -206,6 +234,7 @@
         : [];
     }
     upgradeCoreModulesIfNeeded(result);
+    ensureQuizAnswerFixesIfNeeded(result);
     migrateUploaderPermissionsIfNeeded(result);
     migrateSeededRosterIfNeeded(result);
     if (!Array.isArray(result.progress)) result.progress = [];
@@ -548,6 +577,40 @@
   let lastPresenceSentAt = 0;
   let lastPresenceSentText = "";
 
+  function getModulePassThreshold(mod) {
+    return Number((mod && mod.passThreshold) || (db.meta && db.meta.defaultPassThreshold) || 80);
+  }
+
+  function applyGlobalAdminSettings(newPin, newThresh) {
+    const cleanPin = String(newPin || "").trim() || "Nvs123456";
+    const clampedThresh = Math.max(10, Math.min(100, Number(newThresh) || 80));
+    if (!db.meta) db.meta = {};
+    db.meta.adminPin = cleanPin;
+    db.meta.defaultPassThreshold = clampedThresh;
+
+    let regradedLearners = 0;
+    (db.modules || []).forEach(m => {
+      m.passThreshold = clampedThresh;
+      regradedLearners += regradeAllProgressForModule(m);
+    });
+
+    const modalPin = document.getElementById("settingAdminPin");
+    const modalThr = document.getElementById("settingDefaultThreshold");
+    const inlinePin = document.getElementById("inpInlineAdminPin");
+    const inlineThr = document.getElementById("inpInlineDefaultThresh");
+    if (modalPin) modalPin.value = cleanPin;
+    if (modalThr) modalThr.value = String(clampedThresh);
+    if (inlinePin) inlinePin.value = cleanPin;
+    if (inlineThr) inlineThr.value = String(clampedThresh);
+
+    triggerAutoSave(true, true);
+    renderAll();
+    const extraNote = regradedLearners > 0
+      ? `\nĐã cập nhật lại trạng thái Đạt/Chưa đạt cho ${regradedLearners} bản ghi kết quả học viên.`
+      : "";
+    alert(`✓ Đã lưu Mã PIN Admin & áp dụng ngưỡng điểm Đạt ${clampedThresh}% cho toàn bộ ${(db.modules || []).length} học phần!${extraNote}`);
+  }
+
   function regradeAllProgressForModule(mod) {
     if (!mod || !Array.isArray(db.progress)) return 0;
     const defThr = (db.meta && db.meta.defaultPassThreshold) || 80;
@@ -695,7 +758,7 @@
         }
       }
 
-      if (upgradeCoreModulesIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
+      if (upgradeCoreModulesIfNeeded(db) || ensureQuizAnswerFixesIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
         didCloudUpdateConfig = true;
         triggerAutoSave(true, true);
       }
@@ -1758,7 +1821,7 @@
 
   function submitActiveExam(mod, prog, autoReason = "") {
     const qList = Array.isArray(mod.questions) ? mod.questions : [];
-    const thresh = Number(mod.passThreshold || 80);
+    const thresh = getModulePassThreshold(mod);
     const timeSpentSec = Math.max(1, examTotalSeconds - examSecondsRemaining);
     stopExamTimer();
 
@@ -1935,7 +1998,7 @@
     }
     const prog = getOrCreateProgress(learner.id, learner.name, mod.id);
     const qList = Array.isArray(mod.questions) ? mod.questions : [];
-    const thresh = Number(mod.passThreshold || 80);
+    const thresh = getModulePassThreshold(mod);
 
     // Impersonation / Preview Banner
     const impBanner = document.getElementById("impersonationBanner");
@@ -3145,7 +3208,7 @@
 
   function renderSaleQuizPanel(mod, prog) {
     const qList = getOrderedExamQuestions(mod);
-    const thresh = Number(mod.passThreshold || 80);
+    const thresh = getModulePassThreshold(mod);
     const resultBanner = document.getElementById("saleQuizResultBanner");
     const stageContainer = document.getElementById("saleQuizQuestionsList");
 
@@ -3673,7 +3736,7 @@
         <div>
           <strong style="color:#9A3412;font-size:13.5px;">Xem trước hiển thị của Học Viên</strong>
           <div style="font-size:12px;color:#64748B;margin-top:2px;">
-            ${escapeHtml(mod.code)} · ${escapeHtml(statusText)} · ${steps.length} mục · ${qList.length} câu hỏi (${mod.durationMinutes || 20} phút · Đạt &ge;${mod.passThreshold || 80}%)
+            ${escapeHtml(mod.code)} · ${escapeHtml(statusText)} · ${steps.length} mục · ${qList.length} câu hỏi (${mod.durationMinutes || 20} phút · Đạt &ge;${getModulePassThreshold(mod)}%)
           </div>
         </div>
         <button type="button" class="btn-secondary" id="btnPreviewFullSaleView">Mở toàn màn hình Học Viên</button>
@@ -3860,13 +3923,14 @@
       };
     }
     if (thrInp) {
-      thrInp.value = mod.passThreshold || 80;
+      thrInp.value = getModulePassThreshold(mod);
       thrInp.readOnly = !canEdit;
       thrInp.oninput = () => {
         if (!canCurrentUserEditModule(mod)) return;
         const n = Number(thrInp.value);
-        if (n >= 10 && n <= 100) {
+        if (n >= 10 && n <= 100 && mod.passThreshold !== n) {
           mod.passThreshold = n;
+          regradeAllProgressForModule(mod);
           triggerAutoSave(false, true);
         }
       };
@@ -4068,7 +4132,13 @@
     const durEl = document.getElementById("upModDuration");
     if (durEl && Number(durEl.value) >= 1) mod.durationMinutes = Number(durEl.value);
     const thrEl = document.getElementById("upModThreshold");
-    if (thrEl && Number(thrEl.value) >= 10 && Number(thrEl.value) <= 100) mod.passThreshold = Number(thrEl.value);
+    if (thrEl && Number(thrEl.value) >= 10 && Number(thrEl.value) <= 100) {
+      const nextThr = Number(thrEl.value);
+      if (mod.passThreshold !== nextThr) {
+        mod.passThreshold = nextThr;
+        regradeAllProgressForModule(mod);
+      }
+    }
     mod.title = document.getElementById("upModTitle").value.trim() || mod.title || "Bài học mới";
     if (getUploaderDocModeForModule(mod) === "sections" && Array.isArray(mod.customSections)) {
       const secListEl = document.getElementById("upSectionsList");
@@ -4744,6 +4814,11 @@
     if (pUsers) pUsers.classList.toggle("hidden", activeAdminTab !== "users");
 
     if (activeAdminTab === "matrix") {
+      const legendDoneEl = document.getElementById("lblMatrixLegendDone");
+      if (legendDoneEl) {
+        const curDefThr = (db.meta && db.meta.defaultPassThreshold) || 80;
+        legendDoneEl.textContent = `Đạt (≥${curDefThr}%)`;
+      }
       renderAdminMatrixPanel(sales, pubMods);
     } else if (activeAdminTab === "modules") {
       renderAdminModulesPanel();
@@ -4903,7 +4978,7 @@
 
     titleEl.textContent = `${sale.name} — ${mod.code}: ${mod.title}`;
     const attCount = (prog && Array.isArray(prog.attempts)) ? prog.attempts.length : 0;
-    metaEl.textContent = `Mã PIN: ${sale.pin} · Điểm chuẩn: >= ${mod.passThreshold || 80}% · Điểm cao nhất: ${prog ? prog.bestScore : 0}% · Số lần làm bài: ${attCount}`;
+    metaEl.textContent = `Mã PIN: ${sale.pin} · Điểm chuẩn: >= ${getModulePassThreshold(mod)}% · Điểm cao nhất: ${prog ? prog.bestScore : 0}% · Số lần làm bài: ${attCount}`;
 
     if (!prog || attCount === 0) {
       bodyEl.innerHTML = `
@@ -5036,7 +5111,7 @@
         title: m.title || "",
         attCnt,
         best,
-        thresh: Number(m.passThreshold || 80),
+        thresh: getModulePassThreshold(m),
         statusLabel,
         statusTone,
         dateStr
@@ -5290,7 +5365,7 @@
             <span class="admin-mod-author-sub">Tác giả: ${escapeHtml(m.authorName || "Đào tạo")}</span>
           </td>
           <td>${statusBadge}</td>
-          <td><strong>${attCnt > 0 ? `${p.bestScore}%` : "—"}</strong> (Chuẩn &ge;${m.passThreshold || 80}%)</td>
+          <td><strong>${attCnt > 0 ? `${p.bestScore}%` : "—"}</strong> (Chuẩn &ge;${getModulePassThreshold(m)}%)</td>
           <td>${attCnt} lần</td>
           <td>
             <button type="button" class="btn-row-act" data-dossier-inspect="${escapeHtml(m.id)}">Xem bài làm</button>
@@ -6682,12 +6757,9 @@
     }
 
     document.getElementById("btnSaveAdminSettings").addEventListener("click", () => {
-      const newPin = document.getElementById("settingAdminPin").value.trim() || "Nvs123456";
-      const newThresh = Number(document.getElementById("settingDefaultThreshold").value || 80);
-      db.meta.adminPin = newPin;
-      db.meta.defaultPassThreshold = newThresh;
-      triggerAutoSave(true, true);
-      alert("✓ Đã lưu cài đặt hệ thống!");
+      const newPin = document.getElementById("settingAdminPin").value;
+      const newThresh = document.getElementById("settingDefaultThreshold").value;
+      applyGlobalAdminSettings(newPin, newThresh);
     });
 
     // Copy Link & Copy PIN Card Image
@@ -6964,7 +7036,7 @@
                 <div style="font-size:11.2px;color:#64748B;">${escapeHtml(updatedStr)}</div>
               </td>
               <td style="text-align:center;">
-                <div><strong>${qCount} câu</strong> <span style="font-size:11.5px;color:#64748B;">(&ge;${m.passThreshold || 80}%)</span></div>
+                <div><strong>${qCount} câu</strong> <span style="font-size:11.5px;color:#64748B;">(&ge;${getModulePassThreshold(m)}%)</span></div>
                 <div style="font-size:11.5px;color:#059669;font-weight:700;margin-top:2px;">Đạt: ${passedLearners}/${sales.length} HV</div>
               </td>
               <td>${statusBadge}</td>
@@ -7316,8 +7388,8 @@
             <label>Mã PIN Admin (Quản lý):</label>
             <input type="text" id="inpInlineAdminPin" class="input-control mono-input" value="${escapeHtml(adminPinVal)}">
           </div>
-          <div class="form-group" style="width:220px;">
-            <label>Ngưỡng điểm Đạt mặc định (%):</label>
+          <div class="form-group" style="width:240px;">
+            <label>Ngưỡng điểm Đạt toàn hệ thống (%):</label>
             <input type="number" id="inpInlineDefaultThresh" class="input-control" min="50" max="100" step="5" value="${escapeHtml(threshVal)}">
           </div>
           <button type="button" class="btn-primary" id="btnInlineSaveAdminConfig">✓ Lưu cài đặt Admin</button>
@@ -7418,14 +7490,9 @@
     const btnSaveCfg = document.getElementById("btnInlineSaveAdminConfig");
     if (btnSaveCfg) {
       btnSaveCfg.onclick = () => {
-        const newPin = document.getElementById("inpInlineAdminPin").value.trim() || "Nvs123456";
-        const newThresh = Number(document.getElementById("inpInlineDefaultThresh").value || 80);
-        db.meta.adminPin = newPin;
-        db.meta.defaultPassThreshold = newThresh;
-        document.getElementById("settingAdminPin").value = newPin;
-        document.getElementById("settingDefaultThreshold").value = String(newThresh);
-        triggerAutoSave(true, true);
-        alert("✓ Đã lưu Mã PIN Admin & Ngưỡng điểm Đạt!");
+        const newPin = document.getElementById("inpInlineAdminPin").value;
+        const newThresh = document.getElementById("inpInlineDefaultThresh").value;
+        applyGlobalAdminSettings(newPin, newThresh);
       };
     }
 

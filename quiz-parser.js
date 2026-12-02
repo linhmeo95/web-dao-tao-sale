@@ -622,34 +622,40 @@
     if (!prog || !mod || prog.moduleId !== mod.id) return false;
     if (!Array.isArray(prog.attempts) || prog.attempts.length === 0) return false;
     const qs = Array.isArray(mod.questions) ? mod.questions : [];
-    if (qs.length === 0) return false;
 
     const thr = Number(mod.passThreshold || defaultPassThreshold || 80);
     let changed = false;
 
     prog.attempts.forEach(att => {
-      if (!att || !att.answers || typeof att.answers !== "object") return;
-      const ans = att.answers;
-      const matchedCount = qs.filter(q => ans[q.id] !== undefined).length;
-      if (matchedCount < Math.max(1, Math.ceil(qs.length * 0.5))) return;
+      if (!att) return;
+      const ans = att.answers && typeof att.answers === "object" ? att.answers : null;
+      const matchedCount = (qs.length > 0 && ans) ? qs.filter(q => ans[q.id] !== undefined).length : 0;
 
-      const correctCount = qs.filter(
-        q => hasValidCorrectIndex(q) && Number(ans[q.id]) === Number(q.correctIndex)
-      ).length;
-      const newScore = Math.round((correctCount * 100) / qs.length);
-      const newPassed = newScore >= thr;
+      if (qs.length > 0 && matchedCount >= Math.max(1, Math.ceil(qs.length * 0.5))) {
+        const correctCount = qs.filter(
+          q => hasValidCorrectIndex(q) && Number(ans[q.id]) === Number(q.correctIndex)
+        ).length;
+        const newScore = Math.round((correctCount * 100) / qs.length);
+        const newPassed = newScore >= thr;
 
-      if (
-        Number(att.score) !== newScore ||
-        Number(att.correctCount) !== correctCount ||
-        Number(att.totalCount) !== qs.length ||
-        Boolean(att.passed) !== newPassed
-      ) {
-        att.correctCount = correctCount;
-        att.totalCount = qs.length;
-        att.score = newScore;
-        att.passed = newPassed;
-        changed = true;
+        if (
+          Number(att.score) !== newScore ||
+          Number(att.correctCount) !== correctCount ||
+          Number(att.totalCount) !== qs.length ||
+          Boolean(att.passed) !== newPassed
+        ) {
+          att.correctCount = correctCount;
+          att.totalCount = qs.length;
+          att.score = newScore;
+          att.passed = newPassed;
+          changed = true;
+        }
+      } else {
+        const newPassed = Number(att.score || 0) >= thr;
+        if (Boolean(att.passed) !== newPassed) {
+          att.passed = newPassed;
+          changed = true;
+        }
       }
     });
 

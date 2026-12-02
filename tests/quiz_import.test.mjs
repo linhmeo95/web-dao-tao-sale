@@ -232,6 +232,22 @@ test("regradeProgressRecordForModule recalculates historical scores when answer 
 
   // Re-running with no changes should be a no-op
   assert.strictEqual(parser.regradeProgressRecordForModule(prog, mod, 80), false);
+
+  // Raising threshold to 100% must flip a 92% legacy/partial attempt from passed=true to passed=false
+  const legacyProg = {
+    moduleId: "mod-test",
+    userId: "sale-2",
+    bestScore: 92,
+    passed: true,
+    attempts: [{ id: "att-legacy", score: 92, passed: true }]
+  };
+  const thrChanged = parser.regradeProgressRecordForModule({ ...legacyProg, attempts: [...legacyProg.attempts] }, { ...mod, passThreshold: 100 }, 100);
+  assert.strictEqual(thrChanged, true);
+
+  const legCopy = JSON.parse(JSON.stringify(legacyProg));
+  parser.regradeProgressRecordForModule(legCopy, { ...mod, passThreshold: 100 }, 100);
+  assert.strictEqual(legCopy.passed, false);
+  assert.strictEqual(legCopy.attempts[0].passed, false);
 });
 
 console.log(`\nAll ${passed} quiz import regression tests passed!`);
