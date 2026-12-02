@@ -105,7 +105,7 @@
   }
 
   function saveLearnerReadingStep(userId, modId, stepIdx) {
-    if (!userId || !modId) return;
+    if (!userId || !modId || userId === "preview-sale" || isPreviewLearnerMode()) return;
     try {
       const all = loadLearnerReadingState();
       if (!all[userId] || typeof all[userId] !== "object") all[userId] = {};
@@ -1198,7 +1198,7 @@
         });
       }
 
-      if (specificProg) {
+      if (specificProg && specificProg.userId && specificProg.userId !== "preview-sale" && !isPreviewLearnerMode()) {
         rows.push({
           id: `${ROW_PROG_PREFIX}${specificProg.moduleId}__${specificProg.userId}`,
           payload: specificProg,
@@ -1206,7 +1206,9 @@
         });
       } else if (currentUser && currentUser.role === "sale" && currentModuleId) {
         const learner = getEffectiveLearnerUser();
-        const curProg = (db.progress || []).find(p => p.userId === learner.id && p.moduleId === currentModuleId);
+        const curProg = learner.id !== "preview-sale"
+          ? (db.progress || []).find(p => p.userId === learner.id && p.moduleId === currentModuleId)
+          : null;
         if (curProg) {
           rows.push({
             id: `${ROW_PROG_PREFIX}${curProg.moduleId}__${curProg.userId}`,
@@ -1970,7 +1972,11 @@
     examCopyBlockNotice = "";
     isExamInProgress = true;
     tryEnterExamFullscreen();
-    logUserActivity("start_exam", "Bắt đầu làm bài trắc nghiệm", `${mod.code}: ${mod.title} (${qList.length} câu)`, mod.code);
+    if (isPreviewLearnerMode()) {
+      logUserActivity("preview_exam", "Mở làm thử bài trắc nghiệm (Không lưu hồ sơ HV)", `${mod.code}: ${mod.title} (${qList.length} câu)`, mod.code);
+    } else {
+      logUserActivity("start_exam", "Bắt đầu làm bài trắc nghiệm", `${mod.code}: ${mod.title} (${qList.length} câu)`, mod.code);
+    }
 
     examTimerInterval = setInterval(() => {
       if (!isExamInProgress) return;
@@ -3357,10 +3363,12 @@
     const btnStartQuiz = document.getElementById("btnDocStartQuiz");
     if (btnStartQuiz) {
       btnStartQuiz.onclick = () => {
-        prog.docViewed = true;
-        prog.docViewedAt = new Date().toISOString();
-        prog.updatedAt = new Date().toISOString();
-        triggerAutoSave(true, false, prog);
+        if (!isPreviewLearnerMode() && prog && prog.userId !== "preview-sale") {
+          prog.docViewed = true;
+          prog.docViewedAt = new Date().toISOString();
+          prog.updatedAt = new Date().toISOString();
+          triggerAutoSave(true, false, prog);
+        }
         activeSaleTab = "quiz";
         isBranchDrawerOpen = false;
         activeQuizQuestionIndex = 0;
@@ -3421,6 +3429,7 @@
             <p style="font-size:13px;color:#64748B;">
               Số lượng: <strong>${qList.length} câu hỏi</strong> · Thời gian làm bài: <strong>${totalTimeStr} phút</strong> (${SECONDS_PER_QUESTION} giây/câu) · Điểm đạt: <strong>&ge; ${thresh}%</strong>
               ${attCnt > 0 ? ` · Điểm cao nhất hiện tại: <strong>${prog.bestScore}%</strong>` : ""}
+              ${isPreviewLearnerMode() ? ` · <strong style="color:#C2410C;">Chế độ Thi thử (Không ghi hồ sơ HV)</strong>` : ""}
             </p>
           </div>
 
