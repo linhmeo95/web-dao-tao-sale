@@ -4,7 +4,7 @@
     "adminPin": "Nvs123456",
     "defaultPassThreshold": 100,
     "version": 1,
-    "updatedAt": "2026-12-02T04:46:11.548Z",
+    "updatedAt": "2026-12-02T07:29:59.335Z",
     "rosterVersion": 3,
     "coreModulesVersion": 4,
     "localModified": true,
@@ -3073,8 +3073,10 @@
           "category": "kien_thuc",
           "question": "Kết quả quan sát trực quan từ video thí nghiệm mô phỏng chuyển động của ba cỗ xe lắp các loại bánh khác nhau khi cùng thả trượt trên mặt phẳng nghiêng diễn ra như thế nào?",
           "explanation": "Theo bộ câu hỏi đào tạo chuẩn.",
-          "correctIndex": 2,
-          "categoryLabel": "1. Cấu trúc chương trình"
+          "answerSource": "manual",
+          "correctIndex": 0,
+          "categoryLabel": "1. Cấu trúc chương trình",
+          "answerUnverified": false
         },
         {
           "id": "imp-tbl-1795766721428-5",
@@ -3234,7 +3236,7 @@
           "id": "imp-tbl-1795766721428-16",
           "options": [
             "Chương trình của bên em có thời lượng dài gấp đôi và tích hợp thêm nhiều bài tập nâng cao giúp học sinh làm quen sớm với chương trình toán hình của lớp 1.",
-            "Tiết học của nhà trường dạy trẻ nhận diện tên gọi và đặc điểm hình vẽ tĩnh, còn Novastars dạy bản chất vật lý và ứng dụng thực tiễn của hình học để giải quyết vấn đề đời sống.",
+            "Chương trình của bên em kế thừa nền tảng nhận biết hình học trên lớp để rèn cho trẻ kỹ năng thực hành, hiểu nguyên lý vận hành và ứng dụng vào giải quyết tình huống thực tế.",
             "Chương trình của bên em được chuyển giao độc quyền với mức học phí ưu đãi hơn nhiều so với việc nhà trường tự mua sắm giáo cụ và sách bài tập ngoài thị trường.",
             "Do giáo viên mầm non chưa được đào tạo bài bản về phương pháp toán học nên việc sử dụng phần mềm sẽ giúp nhà trường giảm bớt áp lực chuyên môn cho giáo viên."
           ],
@@ -3301,8 +3303,8 @@
           "categoryLabel": "1. Cấu trúc chương trình"
         }
       ],
-      "updatedAt": "2026-11-27T06:42:58.345Z",
-      "approvedAt": "2026-11-27T06:42:58.345Z",
+      "updatedAt": "2026-12-02T06:55:37.338Z",
+      "approvedAt": "2026-12-02T06:55:37.338Z",
       "approvedBy": "Đinh Thị Hương",
       "authorName": "Đinh Thị Hương",
       "sourceFile": {
@@ -3684,7 +3686,7 @@
           "categoryLabel": "1. Cấu trúc chương trình"
         }
       ],
-      "updatedAt": "2026-11-27T08:35:13.599Z",
+      "updatedAt": "2026-12-02T06:53:47.794Z",
       "approvedAt": "2026-11-27T08:23:26.099Z",
       "approvedBy": "Đinh Thị Hương",
       "authorName": "Đinh Thị Hương",
@@ -4568,7 +4570,7 @@
     },
     {
       "id": "mod-mwycidb6-m1t",
-      "code": "HP7",
+      "code": "HP07",
       "title": "Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu",
       "status": "published",
       "authorId": "up-huongdt",
@@ -4856,7 +4858,7 @@
           "categoryLabel": "1. Cấu trúc chương trình"
         }
       ],
-      "updatedAt": "2026-11-27T07:45:00.312Z",
+      "updatedAt": "2026-12-02T07:29:59.335Z",
       "approvedAt": "2026-11-27T07:45:00.312Z",
       "approvedBy": "Đinh Thị Hương",
       "authorName": "Đinh Thị Hương",
@@ -4960,12 +4962,12 @@
       "id": "mod-mwx7zi64",
       "code": "HP07",
       "title": "Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu",
-      "status": "published",
+      "status": "draft",
       "authorId": "up-huongdt",
       "category": "Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu",
       "subtitle": "Bối cảnh tư vấn Chủ trường và Hiệu trưởng trường mầm non",
       "questions": [],
-      "updatedAt": "2026-11-27T07:02:32.781Z",
+      "updatedAt": "2026-12-02T07:29:59.335Z",
       "approvedAt": "2026-11-27T07:02:32.781Z",
       "approvedBy": "Đinh Thị Hương",
       "authorName": "Đinh Thị Hương",
@@ -5179,7 +5181,7 @@
       "id": "mod-05-ptbaihay-kb",
       "code": "HP05",
       "title": "Phân tích bài bé 38,39: Bé nhận diện nguy hiểm bằng các giác quan và kĩ năng bảo vệ bản thân khi xảy ra hỏa hoạn\"",
-      "status": "published",
+      "status": "draft",
       "authorId": "up-huongdt",
       "category": "Phân tích bài bé 38,39: Bé nhận diện nguy hiểm bằng các giác quan và kĩ năng bảo vệ bản thân khi xảy ra hỏa hoạn\"",
       "subtitle": "Khung chương trình 72 tiết - Khối Mẫu giáo Bé (3 - 4 tuổi) | Phân tích chuyên môn & Mục đích kĩ năng",
@@ -5745,7 +5747,7 @@
           "categoryLabel": "1. Cấu trúc chương trình"
         }
       ],
-      "updatedAt": "2026-11-27T06:55:26.081Z",
+      "updatedAt": "2026-12-02T07:29:59.335Z",
       "approvedAt": "2026-11-27T06:52:58.314Z",
       "approvedBy": "Đinh Thị Hương",
       "authorName": "Đinh Thị Hương",
@@ -6132,7 +6134,7 @@
       "userName": "Nguyễn Thị Hậu",
       "moduleId": "mod-mwyg98f2-i3b",
       "docViewed": true,
-      "docViewedAt": "2026-11-27T08:44:33.389Z",
+      "docViewedAt": "2026-12-02T06:56:25.634Z",
       "bestScore": 100,
       "passed": true,
       "attempts": [
@@ -6171,7 +6173,7 @@
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-12-02T04:26:51.060Z",
+      "updatedAt": "2026-12-02T06:56:25.634Z",
       "regradedAt": "2026-12-02T04:26:51.060Z"
     },
     {
@@ -6188,18 +6190,47 @@
     },
     {
       "id": "prog__mod-mwx92vfb__sale-haunt",
-      "userId": "sale-haunt",
-      "userName": "Nguyễn Thị Hậu",
-      "moduleId": "mod-mwx92vfb",
-      "docViewed": true,
-      "docViewedAt": "2026-12-02T03:55:56.140Z",
-      "bestScore": 95,
       "passed": true,
+      "userId": "sale-haunt",
       "attempts": [
+        {
+          "id": "att-mx5sfw4r",
+          "note": "",
+          "score": 100,
+          "passed": true,
+          "answers": {
+            "imp-tbl-1795766721428-1": 1,
+            "imp-tbl-1795766721428-2": 3,
+            "imp-tbl-1795766721428-3": 0,
+            "imp-tbl-1795766721428-4": 0,
+            "imp-tbl-1795766721428-5": 1,
+            "imp-tbl-1795766721428-6": 3,
+            "imp-tbl-1795766721428-7": 0,
+            "imp-tbl-1795766721428-8": 2,
+            "imp-tbl-1795766721428-9": 0,
+            "imp-tbl-1795766721428-10": 1,
+            "imp-tbl-1795766721428-11": 3,
+            "imp-tbl-1795766721428-12": 2,
+            "imp-tbl-1795766721428-13": 1,
+            "imp-tbl-1795766721428-14": 0,
+            "imp-tbl-1795766721428-15": 2,
+            "imp-tbl-1795766721428-16": 1,
+            "imp-tbl-1795766721428-17": 3,
+            "imp-tbl-1795766721428-18": 0,
+            "imp-tbl-1795766721428-19": 2,
+            "imp-tbl-1795766721428-20": 3
+          },
+          "timestamp": "2026-12-02T07:12:08.811Z",
+          "totalCount": 20,
+          "tabSwitches": 0,
+          "correctCount": 20,
+          "timeSpentSec": 500,
+          "passThreshold": 100
+        },
         {
           "id": "att-mx5lqz9m",
           "note": "",
-          "score": 95,
+          "score": 100,
           "passed": true,
           "answers": {
             "imp-tbl-1795766721428-1": 1,
@@ -6226,14 +6257,14 @@
           "timestamp": "2026-12-02T04:04:48.778Z",
           "totalCount": 20,
           "tabSwitches": 2,
-          "correctCount": 19,
+          "correctCount": 20,
           "timeSpentSec": 525,
           "passThreshold": 80
         },
         {
           "id": "att-mx5hmrep",
           "note": "",
-          "score": 95,
+          "score": 90,
           "passed": true,
           "answers": {
             "imp-tbl-1795766721428-1": 1,
@@ -6260,13 +6291,18 @@
           "timestamp": "2026-12-02T02:09:33.505Z",
           "totalCount": 20,
           "tabSwitches": 0,
-          "correctCount": 19,
+          "correctCount": 18,
           "timeSpentSec": 759,
           "passThreshold": 80
         }
       ],
-      "updatedAt": "2026-12-02T04:45:19.094Z",
-      "regradedAt": "2026-12-02T04:45:19.094Z"
+      "moduleId": "mod-mwx92vfb",
+      "userName": "Nguyễn Thị Hậu",
+      "bestScore": 100,
+      "docViewed": true,
+      "updatedAt": "2026-12-02T07:12:08.811Z",
+      "regradedAt": "2026-12-02T06:55:37.338Z",
+      "docViewedAt": "2026-12-02T03:55:56.140Z"
     },
     {
       "id": "prog__mod-mwx8lwo5__sale-haunt",
@@ -6512,20 +6548,20 @@
     "admin": {
       "role": "admin",
       "userId": "admin",
-      "moduleId": "mod-01-tong-quan",
+      "moduleId": "mod-mwx7fnso",
       "userName": "Admin",
-      "lastSeenAt": "2026-12-02T04:46:02.090Z",
-      "moduleCode": "HP01",
-      "statusText": "Đang xem Admin: Bảng tiến độ Học Viên"
+      "lastSeenAt": "2026-12-02T07:01:34.931Z",
+      "moduleCode": "HP05",
+      "statusText": "Đang xem Admin: Theo dõi hoạt động & Online"
     },
     "up-huongdt": {
       "role": "uploader",
       "userId": "up-huongdt",
-      "moduleId": "mod-mwx92vfb",
+      "moduleId": "mod-mwx8lwo5",
       "userName": "Đinh Thị Hương",
-      "lastSeenAt": "2026-12-02T04:05:33.478Z",
-      "moduleCode": "HP09",
-      "statusText": "Vừa nộp bài thi HP09 (90%)"
+      "lastSeenAt": "2026-12-02T07:02:04.971Z",
+      "moduleCode": "HP08",
+      "statusText": "Đang biên tập tài liệu HP08"
     },
     "up-hienntm": {
       "role": "uploader",
@@ -6557,15 +6593,81 @@
   },
   "activityLogs": [
     {
-      "id": "act-mx5n86oo-q3rf",
-      "userId": "admin",
-      "userName": "Admin",
-      "role": "admin",
+      "id": "act-mx5s37s4-xkl0",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "role": "uploader",
       "actionType": "login",
       "actionLabel": "Đăng nhập hệ thống",
-      "detail": "Vai trò: Admin",
+      "detail": "Vai trò: Đào tạo",
       "moduleCode": "",
-      "timestamp": "2026-12-02T04:46:11.160Z"
+      "timestamp": "2026-12-02T07:02:17.380Z"
+    },
+    {
+      "id": "act-mx5s0sxm-mvxf",
+      "role": "uploader",
+      "detail": "Vai trò: Đào tạo",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T07:00:24.826Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
+    },
+    {
+      "id": "act-mx5rvqcq-0pmn",
+      "role": "uploader",
+      "detail": "HP10: Phân tích bài lớn 62: Bé học cách sắp xếp sách vở gọn gàng (20 câu)",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T06:56:28.202Z",
+      "actionType": "start_exam",
+      "moduleCode": "HP10",
+      "actionLabel": "Bắt đầu làm bài trắc nghiệm"
+    },
+    {
+      "id": "act-mx5rurk6-4yb3",
+      "role": "uploader",
+      "detail": "Vai trò: Đào tạo",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T06:55:43.110Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
+    },
+    {
+      "id": "act-mx5run3v-d0sw",
+      "role": "uploader",
+      "detail": "HP09: Phân tích bài lớn 12: Bé học về ứng dụng của hình học trong cuộc sống tiết 1 (20 câu hỏi)",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T06:55:37.339Z",
+      "actionType": "approve_module",
+      "moduleCode": "HP09",
+      "actionLabel": "Đào tạo tự duyệt & đẩy bài cho Học Viên"
+    },
+    {
+      "id": "act-mx5pb6hp-oghq",
+      "role": "uploader",
+      "detail": "HP09: Phân tích bài lớn 12: Bé học về ứng dụng của hình học trong cuộc sống tiết 1 (20 câu hỏi)",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T05:44:30.109Z",
+      "actionType": "approve_module",
+      "moduleCode": "HP09",
+      "actionLabel": "Đào tạo tự duyệt & đẩy bài cho Học Viên"
+    },
+    {
+      "id": "act-mx5n86oo-q3rf",
+      "role": "admin",
+      "detail": "Vai trò: Admin",
+      "userId": "admin",
+      "userName": "Admin",
+      "timestamp": "2026-12-02T04:46:11.160Z",
+      "actionType": "login",
+      "moduleCode": "",
+      "actionLabel": "Đăng nhập hệ thống"
     },
     {
       "id": "act-mx5mkuaf-x7td",
@@ -6621,6 +6723,83 @@
       "actionType": "login",
       "moduleCode": "",
       "actionLabel": "Đăng nhập hệ thống"
+    },
+    {
+      "id": "act-mx5lqz9m-1ba9",
+      "role": "uploader",
+      "detail": "Đúng 18/20 câu · Thời gian 08:45 · Chuyển tab 2 lần",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T04:04:48.778Z",
+      "actionType": "submit_exam",
+      "moduleCode": "HP09",
+      "actionLabel": "Nộp bài trắc nghiệm (ĐẠT: 90%)"
+    },
+    {
+      "id": "act-mx5lfq5r-99iv",
+      "role": "uploader",
+      "detail": "HP09: Phân tích bài lớn 12: Bé học về ứng dụng của hình học trong cuộc sống tiết 1 (20 câu)",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-02T03:56:03.759Z",
+      "actionType": "start_exam",
+      "moduleCode": "HP09",
+      "actionLabel": "Bắt đầu làm bài trắc nghiệm"
+    },
+    {
+      "id": "act-mx5jzkrw-f5gx",
+      "role": "sale",
+      "detail": "Đúng 17/20 câu · Thời gian 12:32 · Chuyển tab 0 lần",
+      "userId": "sale-haunt",
+      "userName": "Nguyễn Thị Hậu",
+      "timestamp": "2026-12-02T03:15:30.668Z",
+      "actionType": "submit_exam",
+      "moduleCode": "HP05",
+      "actionLabel": "Nộp bài trắc nghiệm (ĐẠT: 85%)"
+    },
+    {
+      "id": "act-mx5jjg64-e2x6",
+      "role": "sale",
+      "detail": "HP05: Phân tích bài bé 56: bé học cách vui chơi an toàn dưới nắng (20 câu)",
+      "userId": "sale-haunt",
+      "userName": "Nguyễn Thị Hậu",
+      "timestamp": "2026-12-02T03:02:58.204Z",
+      "actionType": "start_exam",
+      "moduleCode": "HP05",
+      "actionLabel": "Bắt đầu làm bài trắc nghiệm"
+    },
+    {
+      "id": "act-mx5hmrep-qbn4",
+      "role": "sale",
+      "detail": "Đúng 18/20 câu · Thời gian 12:39 · Chuyển tab 0 lần",
+      "userId": "sale-haunt",
+      "userName": "Nguyễn Thị Hậu",
+      "timestamp": "2026-12-02T02:09:33.505Z",
+      "actionType": "submit_exam",
+      "moduleCode": "HP09",
+      "actionLabel": "Nộp bài trắc nghiệm (ĐẠT: 90%)"
+    },
+    {
+      "id": "act-mx5h6h65-t5y3",
+      "role": "sale",
+      "detail": "HP09: Phân tích bài lớn 12: Bé học về ứng dụng của hình học trong cuộc sống tiết 1 (20 câu)",
+      "userId": "sale-haunt",
+      "userName": "Nguyễn Thị Hậu",
+      "timestamp": "2026-12-02T01:56:53.741Z",
+      "actionType": "start_exam",
+      "moduleCode": "HP09",
+      "actionLabel": "Bắt đầu làm bài trắc nghiệm"
+    },
+    {
+      "id": "act-mx4747i6-gcaw",
+      "role": "uploader",
+      "detail": "HP10: Phân tích bài lớn 61: Bé học cách sắp xếp sách vở gọn gàng (20 câu hỏi)",
+      "userId": "up-huongdt",
+      "userName": "Đinh Thị Hương",
+      "timestamp": "2026-12-01T04:27:25.566Z",
+      "actionType": "approve_module",
+      "moduleCode": "HP10",
+      "actionLabel": "Đào tạo tự duyệt & đẩy bài cho Học Viên"
     },
     {
       "id": "act-mx2reptv-1ycz",
@@ -8062,172 +8241,38 @@
       "actionType": "upload_doc",
       "moduleCode": "HP08",
       "actionLabel": "Tải file tài liệu lên học phần"
-    },
-    {
-      "id": "act-mwx8mw1c-iryd",
-      "role": "uploader",
-      "detail": "HP08: Phân tích bài nhỡ 11: Bé học cách chuẩn bị đồ dùng khi đi du lịch (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:35:33.552Z",
-      "actionType": "save_module",
-      "moduleCode": "HP08",
-      "actionLabel": "Lưu cập nhật học phần"
-    },
-    {
-      "id": "act-mwx8lwo5-zuzq",
-      "role": "uploader",
-      "detail": "HP08: Học phần mới HP08: Tài liệu Đào tạo Sale",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:34:47.717Z",
-      "actionType": "create_module",
-      "moduleCode": "HP08",
-      "actionLabel": "Tạo học phần mới"
-    },
-    {
-      "id": "act-mwx8lmal-nziw",
-      "role": "uploader",
-      "detail": "HP07: Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:34:34.269Z",
-      "actionType": "submit_review",
-      "moduleCode": "HP07",
-      "actionLabel": "Gửi học phần chờ Admin duyệt"
-    },
-    {
-      "id": "act-mwx8faiv-vxf9",
-      "role": "uploader",
-      "detail": "HP07: Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:29:39.079Z",
-      "actionType": "submit_review",
-      "moduleCode": "HP07",
-      "actionLabel": "Gửi học phần chờ Admin duyệt"
-    },
-    {
-      "id": "act-mwx8f9f4-bzsy",
-      "role": "uploader",
-      "detail": "HP07: Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:29:37.648Z",
-      "actionType": "save_module",
-      "moduleCode": "HP07",
-      "actionLabel": "Lưu cập nhật học phần"
-    },
-    {
-      "id": "act-mwx8d02r-rgf0",
-      "role": "uploader",
-      "detail": "File: sale-ptbai45-KN.xlsx (9031 ký tự)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:27:52.227Z",
-      "actionType": "upload_doc",
-      "moduleCode": "HP07",
-      "actionLabel": "Tải file tài liệu lên học phần"
-    },
-    {
-      "id": "act-mwx8a2gi-yfxk",
-      "role": "uploader",
-      "detail": "HP07: Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:25:35.347Z",
-      "actionType": "save_module",
-      "moduleCode": "HP07",
-      "actionLabel": "Lưu cập nhật học phần"
-    },
-    {
-      "id": "act-mwx7zi64-c6se",
-      "role": "uploader",
-      "detail": "HP07: Học phần mới HP07: Tài liệu Đào tạo Sale",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:17:22.492Z",
-      "actionType": "create_module",
-      "moduleCode": "HP07",
-      "actionLabel": "Tạo học phần mới"
-    },
-    {
-      "id": "act-mwx7yv8m-0hv2",
-      "role": "uploader",
-      "detail": "HP06: Phân tích bài bé 38,39: Bé nhận diện nguy hiểm bằng các giác quan và kĩ năng bảo vệ bản thân khi xảy ra hỏa hoạn (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:16:52.774Z",
-      "actionType": "submit_review",
-      "moduleCode": "HP06",
-      "actionLabel": "Gửi học phần chờ Admin duyệt"
-    },
-    {
-      "id": "act-mwx7yu9w-id4x",
-      "role": "uploader",
-      "detail": "HP06: Phân tích bài bé 38,39: Bé nhận diện nguy hiểm bằng các giác quan và kĩ năng bảo vệ bản thân khi xảy ra hỏa hoạn (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:16:51.524Z",
-      "actionType": "save_module",
-      "moduleCode": "HP06",
-      "actionLabel": "Lưu cập nhật học phần"
-    },
-    {
-      "id": "act-mwx7xhs1-ioxz",
-      "role": "uploader",
-      "detail": "HP06: Phân tích bài bé 38,39: Bé nhận diện nguy hiểm bằng các giác quan và kĩ năng bảo vệ bản thân khi xảy ra hỏa hoạn (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:15:48.673Z",
-      "actionType": "submit_review",
-      "moduleCode": "HP06",
-      "actionLabel": "Gửi học phần chờ Admin duyệt"
-    },
-    {
-      "id": "act-mwx7xfp2-8q9c",
-      "role": "uploader",
-      "detail": "File: sale-ptbai3839-KB.xlsx (17848 ký tự)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:15:45.974Z",
-      "actionType": "upload_doc",
-      "moduleCode": "HP06",
-      "actionLabel": "Tải file tài liệu lên học phần"
-    },
-    {
-      "id": "act-mwx7wzh2-t2ix",
-      "role": "uploader",
-      "detail": "HP06: Phân tích bài bé 38,39: Bé nhận diện nguy hiểm bằng các giác quan và kĩ năng bảo vệ bản thân khi xảy ra hỏa hoạn (0 câu hỏi)",
-      "userId": "up-huongdt",
-      "userName": "Đinh Thị Hương",
-      "timestamp": "2026-11-26T07:15:24.950Z",
-      "actionType": "save_module",
-      "moduleCode": "HP06",
-      "actionLabel": "Lưu cập nhật học phần"
     }
   ],
   "bugReports": [
     {
       "id": "bug-msg-huongdt-dup-modules",
-      "status": "open",
+      "status": "resolved",
+      "replies": [
+        {
+          "id": "rep-mx5t2u5j",
+          "authorId": "up-huongdt",
+          "authorName": "Đinh Thị Hương",
+          "authorRole": "uploader",
+          "text": "Đồng ý! Đã tự động ẩn về Nháp bản HP07 (0 câu) & HP05 gộp (40 câu), và đổi mã HP7 -> HP07.",
+          "createdAt": "2026-12-02T07:29:59.335Z"
+        }
+      ],
       "category": "Góp ý bổ sung nội dung",
       "moduleId": "mod-mwx7zi64",
+      "createdAt": "2026-12-02T06:54:43.098Z",
+      "updatedAt": "2026-12-02T07:29:59.335Z",
       "moduleCode": "HP07",
-      "moduleTitle": "Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu",
-      "targetContext": "Gửi tác giả Đinh Thị Hương — Xác nhận 2 học phần trùng/trống (HP07 & HP05)",
+      "questionId": null,
       "reporterId": "admin",
+      "resolvedAt": "2026-12-02T07:29:59.335Z",
+      "resolvedBy": "Đinh Thị Hương (Xác nhận tự động xử lý)",
+      "description": "Chào chị Đinh Thị Hương,\n\nKhi rà soát danh sách các học phần đang hiển thị cho Học Viên, hệ thống phát hiện 2 học phần thuộc tài khoản của chị đang bị trùng/thiếu câu hỏi:\n1) Bài Nhỡ 4,5 (Đặt mục tiêu): có bản HP07 đang 0 câu hỏi (tạo lúc 14:02 ngày 27/11) và bản HP7 đã có đủ 20 câu hỏi (tạo lúc 14:45 ngày 27/11), cả hai đều đang bật Xuất bản.\n2) Cụm Hỏa hoạn & Chống nắng: có bản HP05 gộp 40 câu (chứa cả 20 câu bài 38,39 Hỏa hoạn và 20 câu bài 56 Chống nắng), trong khi đã có 2 bài tách riêng HP05 (20 câu bài 56) và HP06 (20 câu bài 38,39).\n\nChị xác nhận giúp xem hệ thống có thể ẩn về Nháp (hoặc xóa) bản HP07 (0 câu) và bản HP05 gộp (40 câu), đồng thời đổi mã HP7 thành HP07 cho đồng bộ không ạ? Chị có thể gõ phản hồi trực tiếp ở ô bên dưới nhé!",
+      "moduleTitle": "Phân tích bài nhỡ 4,5: Bé tìm hiểu về mục tiêu và Bé luyện tập đặt mục tiêu&thực hiện mục tiêu",
       "reporterName": "Admin (Phạm Mỹ Linh)",
       "reporterRole": "admin",
-      "questionId": null,
       "questionIndex": null,
-      "screenshotDataUrl": "",
-      "replies": [],
-      "createdAt": "2026-12-02T06:54:44.904Z",
-      "updatedAt": "2026-12-02T06:54:44.904Z",
-      "resolvedBy": "",
-      "resolvedAt": null,
-      "description": "Chào chị Đinh Thị Hương,\n\nKhi rà soát danh sách các học phần đang hiển thị cho Học Viên, hệ thống phát hiện 2 học phần thuộc tài khoản của chị đang bị trùng/thiếu câu hỏi:\n1) Bài Nhỡ 4,5 (Đặt mục tiêu): có bản HP07 đang 0 câu hỏi (tạo lúc 14:02 ngày 27/11) và bản HP7 đã có đủ 20 câu hỏi (tạo lúc 14:45 ngày 27/11), cả hai đều đang bật Xuất bản.\n2) Cụm Hỏa hoạn & Chống nắng: có bản HP05 gộp 40 câu (chứa cả 20 câu bài 38,39 Hỏa hoạn và 20 câu bài 56 Chống nắng), trong khi đã có 2 bài tách riêng HP05 (20 câu bài 56) và HP06 (20 câu bài 38,39).\n\nChị xác nhận giúp xem hệ thống có thể ẩn về Nháp (hoặc xóa) bản HP07 (0 câu) và bản HP05 gộp (40 câu), đồng thời đổi mã HP7 thành HP07 cho đồng bộ không ạ? Chị có thể gõ phản hồi trực tiếp ở ô bên dưới nhé!"
+      "targetContext": "Gửi tác giả Đinh Thị Hương — Xác nhận 2 học phần trùng/trống (HP07 & HP05)",
+      "screenshotDataUrl": ""
     },
     {
       "id": "bug-mwyq78lj-232n",
