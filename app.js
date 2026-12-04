@@ -262,6 +262,7 @@
     if (!Array.isArray(result.activityLogs)) result.activityLogs = [];
     if (!Array.isArray(result.bugReports)) result.bugReports = [];
     ensureLearnerResetApplied(result);
+    sortModulesInPlace(result.modules);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     return result;
@@ -322,8 +323,28 @@
     return { id: "preview-sale", name: "Học Viên (Xem thử)", role: "sale", isPreview: true };
   }
 
+  function getModuleOrderKey(mod) {
+    const code = String((mod && mod.code) || "").trim().toUpperCase();
+    const match = code.match(/(\d+)/);
+    const num = match ? parseInt(match[1], 10) : 999999;
+    const statusRank = mod && mod.status === "published" ? 0 : (mod && mod.status === "pending" ? 1 : 2);
+    return { num, code, statusRank };
+  }
+
+  function sortModulesInPlace(list) {
+    if (!Array.isArray(list)) return list;
+    list.sort((a, b) => {
+      const ka = getModuleOrderKey(a);
+      const kb = getModuleOrderKey(b);
+      if (ka.num !== kb.num) return ka.num - kb.num;
+      if (ka.statusRank !== kb.statusRank) return ka.statusRank - kb.statusRank;
+      return ka.code.localeCompare(kb.code, "vi");
+    });
+    return list;
+  }
+
   function getVisibleModulesForLearner() {
-    return (db.modules || []).filter(m => m.status !== "draft" && m.status !== "pending");
+    return sortModulesInPlace((db.modules || []).filter(m => m.status !== "draft" && m.status !== "pending"));
   }
 
   function migrateUploaderPermissionsIfNeeded(targetDb) {
@@ -901,13 +922,14 @@
             localModMap.forEach((lm, lid) => {
               if (!cloudIds.has(lid)) mergedMods.push(lm);
             });
-            db.modules = mergedMods;
+            db.modules = sortModulesInPlace(mergedMods);
           }
         } else if (localTime > cloudTime) {
           // Local changes are newer than cloud; push local config to cloud
           triggerAutoSave(true, true);
         }
       }
+      sortModulesInPlace(db.modules);
 
       if (upgradeCoreModulesIfNeeded(db) || ensureQuizAnswerFixesIfNeeded(db) || ensureThresholdPolicyIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
         didCloudUpdateConfig = true;
@@ -1510,7 +1532,7 @@
     if (!listEl) return;
 
     const isUploaderView = activeWorkspaceView === "uploader";
-    const modulesList = isUploaderView ? (db.modules || []) : getVisibleModulesForLearner();
+    const modulesList = isUploaderView ? sortModulesInPlace([...(db.modules || [])]) : getVisibleModulesForLearner();
     const learner = getEffectiveLearnerUser();
 
     const lblTotal = document.getElementById("lblSidebarTotalModules");
@@ -4343,7 +4365,10 @@
     const reqStatus = (document.getElementById("upModStatus") || {}).value || "draft";
     mod.status = sanitizeStatusForCurrentUser(reqStatus, mod.status);
     const codeEl = document.getElementById("upModCode");
-    if (codeEl && codeEl.value.trim()) mod.code = codeEl.value.trim();
+    if (codeEl && codeEl.value.trim()) {
+      mod.code = codeEl.value.trim();
+      sortModulesInPlace(db.modules);
+    }
     const catEl = document.getElementById("upModCategory");
     if (catEl && catEl.value.trim()) mod.category = catEl.value.trim();
     const durEl = document.getElementById("upModDuration");
@@ -4905,7 +4930,7 @@
     const uploaders = allUsers.filter(u => u.role === "uploader");
     const pubMods = getVisibleModulesForLearner();
 
-    const allMods = db.modules || [];
+    const allMods = sortModulesInPlace([...(db.modules || [])]);
     const pendingModsCount = allMods.filter(m => m.status === "pending").length;
     const allBugs = db.bugReports || [];
     const openBugsCount = allBugs.filter(b => b.status !== "resolved").length;
@@ -6271,6 +6296,7 @@
     };
     if (!Array.isArray(db.modules)) db.modules = [];
     db.modules.push(newMod);
+    sortModulesInPlace(db.modules);
     currentModuleId = newMod.id;
     activeWorkspaceView = "uploader";
     activeUploaderTab = "doc";
@@ -7190,7 +7216,7 @@
   function renderAdminModulesPanel() {
     const panel = document.getElementById("adminPanelModules");
     if (!panel) return;
-    const allMods = db.modules || [];
+    const allMods = sortModulesInPlace([...(db.modules || [])]);
     const sales = (db.users || []).filter(u => u.role === "sale");
     const pendingCount = allMods.filter(m => m.status === "pending").length;
     const publishedCount = allMods.filter(m => m.status !== "pending" && m.status !== "draft").length;
@@ -7474,7 +7500,7 @@
     const sales = allUsers.filter(u => u.role === "sale");
     const uploaders = allUsers.filter(u => u.role === "uploader");
     const pubMods = getVisibleModulesForLearner();
-    const allMods = db.modules || [];
+    const allMods = sortModulesInPlace([...(db.modules || [])]);
     const nowMs = Date.now();
 
     function buildUserTableRows(list, isUploader) {
