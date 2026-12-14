@@ -392,4 +392,43 @@ test("Excel parser handles NFD headers, 2-row headers, checkmarks, Vietnamese wo
   assert.strictEqual(vertRes[0].answerSource, "explicit_mark");
 });
 
+test("Sidebar grouping orders foundation and age blocks cleanly, and auto-numbering ignores drafts", () => {
+  const sampleMods = [
+    { id: "mod-04-lo-trinh-72-tiet", code: "HP04", status: "published", title: "Lộ trình 72 tiết" },
+    { id: "mod-01-tong-quan", code: "HP01", status: "published", title: "Tổng quan 72 tiết" },
+    { id: "mod-mwx7fnso", code: "HP05", status: "published", title: "Phân tích bài bé 56: bé học cách vui chơi an toàn dưới nắng" },
+    { id: "mod-mwymwj8b-7op", code: "HP06", status: "published", title: "Phân tích bài bé 38,39: Bé nhận diện nguy hiểm" },
+    { id: "mod-mwyg98f2-i3b", code: "HP10", status: "published", title: "Phân tích bài lớn 62: sắp xếp sách vở" },
+    { id: "mod-mwx92vfb", code: "HP09", status: "published", title: "Phân tích bài lớn 12: ứng dụng hình học" },
+    { id: "mod-draft-1", code: "NHÁP", status: "draft", title: "Bài thử chưa duyệt", updatedAt: "2026-12-14T01:00:00Z" },
+    { id: "mod-draft-old", code: "HP15", status: "draft", title: "Bản nháp cũ bỏ dở", updatedAt: "2026-12-01T01:00:00Z" }
+  ];
+
+  // Auto-numbering must strictly look at published modules (HP10 -> next is HP11, ignoring HP15 draft)
+  assert.strictEqual(parser.computeNextPublishedModuleCode(sampleMods), "HP11");
+
+  const uploaderGroups = parser.groupModulesForSidebar(sampleMods, { separateDrafts: true });
+  assert.deepStrictEqual(
+    [...uploaderGroups.map(g => g.key)],
+    ["foundation", "khoi_be", "khoi_lon", "drafts"]
+  );
+  assert.deepStrictEqual(
+    [...uploaderGroups[1].items.map(m => m.code)],
+    ["HP06", "HP05"],
+    "Within Khối Bé, Bài 38,39 (HP06) must precede Bài 56 (HP05) by lesson number"
+  );
+  assert.deepStrictEqual(
+    [...uploaderGroups[2].items.map(m => m.code)],
+    ["HP09", "HP10"]
+  );
+
+  // Live training_db.json must contain the 10 clean published modules HP01..HP10 without HP7 or 0-question published duplicates
+  const dbPath = path.join(rootDir, "data", "training_db.json");
+  const db = JSON.parse(fs.readFileSync(dbPath, "utf8"));
+  assert.strictEqual((db.modules || []).length, 10);
+  const codes = db.modules.map(m => m.code);
+  assert.ok(!codes.includes("HP7"), "HP7 must be normalized to HP07");
+  assert.strictEqual(parser.computeNextPublishedModuleCode(db.modules), "HP11");
+});
+
 console.log(`\nAll ${passed} quiz import regression tests passed!`);

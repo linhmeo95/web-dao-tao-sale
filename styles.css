@@ -607,25 +607,81 @@ body {
 .sidebar-grade-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
-.grade-group-title {
+.grade-group-header-btn {
+  width: 100%;
+  border: 1px solid #FED7AA;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-radius: 9px;
+  padding: 6px 9px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.grade-group-header-btn:hover {
+  border-color: #FB923C;
+  background: #FFEDD5;
+}
+
+.grade-group-header-btn.is-drafts {
+  border-color: #CBD5E1;
+  background: #F1F5F9;
+}
+
+.grade-group-title-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   font-size: 11px;
   font-weight: 800;
-  text-transform: uppercase;
+  color: #9A3412;
+  letter-spacing: 0.01em;
+}
+
+.grade-group-header-btn.is-drafts .grade-group-title-left {
+  color: #475569;
+}
+
+.grade-group-chevron {
+  font-size: 10px;
+  color: #EA580C;
+  flex-shrink: 0;
+}
+
+.grade-group-count {
+  font-size: 10.5px;
+  font-weight: 700;
   color: #C2410C;
-  padding: 2px 6px;
-  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #FED7AA;
+  border-radius: 99px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.grade-group-count.all-done {
+  color: #065F46;
+  background: #ECFDF5;
+  border-color: #A7F3D0;
 }
 
 .grade-lessons-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.grade-lessons-list.collapsed {
+  display: none;
 }
 
 .sidebar-lesson-item {
@@ -668,6 +724,11 @@ body {
   background: #FFEDD5;
   padding: 2px 7px;
   border-radius: 5px;
+}
+
+.sidebar-item-code.is-draft {
+  color: #475569;
+  background: #E2E8F0;
 }
 
 .sidebar-item-status {
@@ -4769,8 +4830,15 @@ dialog::backdrop {
 
 .up-meta-grid-row1 {
   display: grid;
-  grid-template-columns: 105px 1fr 225px;
+  grid-template-columns: 110px 210px 1fr 195px;
   gap: 10px;
+}
+
+.up-code-auto {
+  background: #F8FAFC !important;
+  color: #64748B !important;
+  cursor: not-allowed;
+  font-weight: 700;
 }
 
 .up-meta-grid-row2 {

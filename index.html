@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=55">
+  <link rel="stylesheet" href="styles.css?v=62">
 </head>
 <body>
   <!-- 1. AUTHENTICATION SCREEN (LOGIN PORTAL - 3 ROLES) -->
@@ -326,12 +326,23 @@
             <div class="up-card">
               <div class="up-meta-grid-row1">
                 <div class="form-group">
-                  <label for="upModCode">Mã bài:</label>
-                  <input type="text" id="upModCode" class="input-control mono-input" placeholder="HP06">
+                  <label for="upModCode">Số học phần:</label>
+                  <input type="text" id="upModCode" class="input-control mono-input up-code-auto" readonly tabindex="-1" title="Hệ thống tự đánh số HPxx khi duyệt đẩy bài cho Học Viên" placeholder="NHÁP">
+                </div>
+                <div class="form-group">
+                  <label for="upModSidebarGroup">Nhóm mục lục:</label>
+                  <select id="upModSidebarGroup" class="input-control">
+                    <option value="">Tự động theo tên bài</option>
+                    <option value="foundation">Phần 1 · Nền tảng &amp; Sản phẩm</option>
+                    <option value="khoi_be">Phần 2 · Khối Mẫu giáo Bé (3–4 tuổi)</option>
+                    <option value="khoi_nho">Phần 3 · Khối Mẫu giáo Nhỡ (4–5 tuổi)</option>
+                    <option value="khoi_lon">Phần 4 · Khối Mẫu giáo Lớn (5–6 tuổi)</option>
+                    <option value="other">Chuyên đề mở rộng</option>
+                  </select>
                 </div>
                 <div class="form-group">
                   <label for="upModCategory">Chuyên đề:</label>
-                  <input type="text" id="upModCategory" class="input-control" placeholder="VD: Nghiệp vụ tư vấn">
+                  <input type="text" id="upModCategory" class="input-control" placeholder="VD: Phân tích bài học Khối Lớn">
                 </div>
                 <div class="form-group">
                   <label for="upModStatus">Trạng thái:</label>
@@ -880,8 +891,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="data/initial_data.js?v=58"></script>
-  <script src="quiz-parser.js?v=59"></script>
-  <script src="app.js?v=59"></script>
+  <script src="data/initial_data.js?v=62"></script>
+  <script src="quiz-parser.js?v=62"></script>
+  <script src="app.js?v=62"></script>
 </body>
 </html>

@@ -165,6 +165,63 @@
     return true;
   }
 
+  function ensureModuleCatalogCleanedV2(targetDb) {
+    if (!targetDb || !Array.isArray(targetDb.modules)) return false;
+    if (!targetDb.meta) targetDb.meta = {};
+    if ((targetDb.meta.moduleCatalogVersion || 0) >= 2) return false;
+
+    const LEGACY_CLEANED_MODULE_IDS = [
+      "mod-05-ptbaihay-kb",
+      "mod-mwx7lopj",
+      "mod-mwx7zi64",
+      "mod-mwyla14v-6nf",
+      "mod-mwzsyr73-k6r",
+      "mod-mwzv0e1x-qyy",
+      "mod-mx8q2hde-tf9",
+      "mod-mx8ph945-bvb"
+    ];
+
+    const LEGACY_GROUP_MAP_V2 = {
+      "mod-01-tong-quan": "foundation",
+      "mod-02-nen-tang-sp": "foundation",
+      "mod-03-10-bai-mau": "foundation",
+      "mod-04-lo-trinh-72-tiet": "foundation",
+      "mod-mwx7fnso": "khoi_be",
+      "mod-mwymwj8b-7op": "khoi_be",
+      "mod-mwycidb6-m1t": "khoi_nho",
+      "mod-mwx8lwo5": "khoi_nho",
+      "mod-mwx92vfb": "khoi_lon",
+      "mod-mwyg98f2-i3b": "khoi_lon"
+    };
+
+    const dropSet = new Set(LEGACY_CLEANED_MODULE_IDS);
+    const existingDeleted = Array.isArray(targetDb.meta.deletedModuleIds) ? targetDb.meta.deletedModuleIds : [];
+    const mergedDeleted = Array.from(new Set([...existingDeleted, ...LEGACY_CLEANED_MODULE_IDS])).slice(-120);
+
+    targetDb.modules = targetDb.modules
+      .filter(m => m && m.id && !dropSet.has(m.id))
+      .map(m => {
+        const next = { ...m };
+        if (next.id === "mod-mwycidb6-m1t") next.code = "HP07";
+        if (LEGACY_GROUP_MAP_V2[next.id] && !next.sidebarGroup) {
+          next.sidebarGroup = LEGACY_GROUP_MAP_V2[next.id];
+        }
+        if (next.status !== "published" && !next.approvedAt) {
+          next.code = "NHÁP";
+        }
+        return next;
+      });
+
+    if (Array.isArray(targetDb.progress)) {
+      targetDb.progress = targetDb.progress.filter(p => p && !dropSet.has(p.moduleId));
+    }
+
+    targetDb.meta.deletedModuleIds = mergedDeleted;
+    targetDb.meta.moduleCatalogVersion = 2;
+    targetDb.meta.updatedAt = new Date().toISOString();
+    return true;
+  }
+
   function ensureQuizAnswerFixesIfNeeded(targetDb) {
     if (!targetDb || !Array.isArray(targetDb.modules)) return false;
     if (!targetDb.meta) targetDb.meta = {};
@@ -253,6 +310,7 @@
         : [];
     }
     upgradeCoreModulesIfNeeded(result);
+    ensureModuleCatalogCleanedV2(result);
     ensureQuizAnswerFixesIfNeeded(result);
     ensureThresholdPolicyIfNeeded(result);
     migrateUploaderPermissionsIfNeeded(result);
@@ -323,12 +381,47 @@
     return { id: "preview-sale", name: "Học Viên (Xem thử)", role: "sale", isPreview: true };
   }
 
+  const collapsedSidebarGroups = new Set();
+
+  function hasModuleDocContent(mod) {
+    if (!mod || typeof mod !== "object") return false;
+    if (Array.isArray(mod.structuredData) && mod.structuredData.length > 0) return true;
+    if (Array.isArray(mod.uploadedTables) && mod.uploadedTables.some(t => Array.isArray(t && t.rows) && t.rows.length > 0)) return true;
+    if (Array.isArray(mod.customSections) && mod.customSections.some(s => String((s && s.content) || "").trim().length > 0)) return true;
+    return String(mod.contentText || "").trim().length >= 15;
+  }
+
+  function assignPublishedCodeIfNeeded(mod) {
+    if (!mod || mod.status !== "published") return;
+    const rawCode = String(mod.code || "").trim().toUpperCase();
+    const m = rawCode.match(/^HP\s*0*(\d+)$/i);
+    const curNum = m ? Number(m[1]) : null;
+    const others = (db.modules || []).filter(x => x && x.id !== mod.id && x.status === "published");
+    const isDup = curNum !== null && others.some(x => {
+      const xm = String(x.code || "").trim().toUpperCase().match(/^HP\s*0*(\d+)$/i);
+      return xm && Number(xm[1]) === curNum;
+    });
+    if (curNum === null || isDup) {
+      mod.code = window.NovaQuizParser.computeNextPublishedModuleCode(others);
+    } else {
+      mod.code = window.NovaQuizParser.formatHpCode(curNum);
+    }
+  }
+
   function getModuleOrderKey(mod) {
     const code = String((mod && mod.code) || "").trim().toUpperCase();
     const match = code.match(/(\d+)/);
     const num = match ? parseInt(match[1], 10) : 999999;
+    const grpKey = window.NovaQuizParser && typeof window.NovaQuizParser.resolveModuleSidebarGroup === "function"
+      ? window.NovaQuizParser.resolveModuleSidebarGroup(mod, { separateDrafts: true })
+      : "other";
+    const grpOrder = ["foundation", "khoi_be", "khoi_nho", "khoi_lon", "other", "drafts"];
+    const grpRank = Math.max(0, grpOrder.indexOf(grpKey));
+    const lessonNum = window.NovaQuizParser && typeof window.NovaQuizParser.extractLessonSequenceNum === "function"
+      ? window.NovaQuizParser.extractLessonSequenceNum(mod)
+      : 999999;
     const statusRank = mod && mod.status === "published" ? 0 : (mod && mod.status === "pending" ? 1 : 2);
-    return { num, code, statusRank };
+    return { grpRank, grpKey, lessonNum, num, code, statusRank };
   }
 
   function sortModulesInPlace(list) {
@@ -336,6 +429,10 @@
     list.sort((a, b) => {
       const ka = getModuleOrderKey(a);
       const kb = getModuleOrderKey(b);
+      if (ka.grpRank !== kb.grpRank) return ka.grpRank - kb.grpRank;
+      if (ka.grpKey === "khoi_be" || ka.grpKey === "khoi_nho" || ka.grpKey === "khoi_lon") {
+        if (ka.lessonNum !== kb.lessonNum) return ka.lessonNum - kb.lessonNum;
+      }
       if (ka.num !== kb.num) return ka.num - kb.num;
       if (ka.statusRank !== kb.statusRank) return ka.statusRank - kb.statusRank;
       return ka.code.localeCompare(kb.code, "vi");
@@ -492,10 +589,15 @@
     return Boolean(mod && canCurrentUserEditModule(mod) && canUserSelfApprove(currentUser));
   }
 
-  function sanitizeStatusForCurrentUser(requestedStatus, currentStatus) {
+  function sanitizeStatusForCurrentUser(requestedStatus, currentStatus, mod = null) {
     const nextStatus = requestedStatus || "draft";
-    if (nextStatus === "published" && !canUserSelfApprove(currentUser) && currentStatus !== "published") {
-      return "pending";
+    if (nextStatus === "published") {
+      if (!canUserSelfApprove(currentUser) && currentStatus !== "published") {
+        return "pending";
+      }
+      if (mod && (Number((mod.questions || []).length) === 0 || !hasModuleDocContent(mod))) {
+        return currentStatus === "published" ? "published" : "draft";
+      }
     }
     return nextStatus;
   }
@@ -531,10 +633,30 @@
       return false;
     }
 
-    if (audit.total === 0 && mod.status !== "published") {
-      if (opts.silent) return true;
-      const okEmpty = confirm(`Học phần "${mod.code}: ${mod.title}" hiện chưa có câu hỏi trắc nghiệm nào.\n\nBạn vẫn muốn duyệt và đẩy lên cho Học Viên xem tài liệu trước chứ?`);
-      if (!okEmpty) return false;
+    if (audit.total === 0) {
+      if (opts.silent) return false;
+      alert(
+        `Không thể duyệt đẩy học phần "${mod.title}" cho Học Viên khi chưa có câu hỏi trắc nghiệm!\n\n` +
+        `Vui lòng vào tab "2. Câu hỏi" để thêm hoặc tải file câu hỏi trước khi duyệt đẩy bài.`
+      );
+      if (activeWorkspaceView === "uploader" && currentModuleId === mod.id) {
+        activeUploaderTab = "quiz";
+        renderUploaderWorkspace();
+      }
+      return false;
+    }
+
+    if (!hasModuleDocContent(mod)) {
+      if (opts.silent) return false;
+      alert(
+        `Không thể duyệt đẩy học phần "${mod.title}" khi chưa có nội dung tài liệu!\n\n` +
+        `Vui lòng nhập nội dung hoặc tải file tài liệu ở tab "1. Tài liệu" trước khi duyệt.`
+      );
+      if (activeWorkspaceView === "uploader" && currentModuleId === mod.id) {
+        activeUploaderTab = "doc";
+        renderUploaderWorkspace();
+      }
+      return false;
     }
 
     if (audit.skewedLetter) {
@@ -896,11 +1018,18 @@
         const localTime = Date.parse((db.meta && db.meta.updatedAt) || "") || 0;
         const cloudRosterVer = (cloudConfig.meta && cloudConfig.meta.rosterVersion) || 0;
         const localRosterVer = (db.meta && db.meta.rosterVersion) || 3;
+        const cloudCatalogVer = (cloudConfig.meta && cloudConfig.meta.moduleCatalogVersion) || 0;
+        const localCatalogVer = (db.meta && db.meta.moduleCatalogVersion) || 0;
 
-        if (cloudRosterVer >= localRosterVer && cloudTime > localTime) {
+        const cloudDeleted = Array.isArray(cloudConfig.meta && cloudConfig.meta.deletedModuleIds) ? cloudConfig.meta.deletedModuleIds : [];
+        const localDeleted = Array.isArray(db.meta && db.meta.deletedModuleIds) ? db.meta.deletedModuleIds : [];
+        const mergedDeletedSet = new Set([...localDeleted, ...cloudDeleted]);
+        const mergedDeletedList = Array.from(mergedDeletedSet).slice(-120);
+
+        if (cloudRosterVer >= localRosterVer && (cloudTime > localTime || cloudCatalogVer > localCatalogVer)) {
           didCloudUpdateConfig = true;
           if (cloudConfig.meta) {
-            db.meta = { ...db.meta, ...cloudConfig.meta };
+            db.meta = { ...db.meta, ...cloudConfig.meta, deletedModuleIds: mergedDeletedList };
           }
           if (Array.isArray(cloudConfig.users)) {
             db.users = cloudConfig.users;
@@ -909,29 +1038,37 @@
             const localStructMap = new Map();
             const localModMap = new Map();
             (db.modules || []).forEach(m => {
-              if (m && m.id) {
+              if (m && m.id && !mergedDeletedSet.has(m.id)) {
                 localModMap.set(m.id, m);
                 if (m.structuredData) localStructMap.set(m.id, m.structuredData);
               }
             });
-            const mergedMods = cloudConfig.modules.map(cm => ({
-              ...cm,
-              structuredData: cm.structuredData || localStructMap.get(cm.id)
-            }));
+            const mergedMods = cloudConfig.modules
+              .filter(cm => cm && cm.id && !mergedDeletedSet.has(cm.id))
+              .map(cm => ({
+                ...cm,
+                structuredData: cm.structuredData || localStructMap.get(cm.id)
+              }));
             const cloudIds = new Set(mergedMods.map(m => m.id));
+            // Only keep local modules not present in Cloud if they were newly created/edited offline AFTER cloudTime
             localModMap.forEach((lm, lid) => {
-              if (!cloudIds.has(lid)) mergedMods.push(lm);
+              if (!cloudIds.has(lid) && (Date.parse(lm.updatedAt || "") || 0) > cloudTime) {
+                mergedMods.push(lm);
+              }
             });
             db.modules = sortModulesInPlace(mergedMods);
           }
         } else if (localTime > cloudTime) {
+          if (!db.meta) db.meta = {};
+          db.meta.deletedModuleIds = mergedDeletedList;
+          db.modules = (db.modules || []).filter(m => m && !mergedDeletedSet.has(m.id));
           // Local changes are newer than cloud; push local config to cloud
           triggerAutoSave(true, true);
         }
       }
       sortModulesInPlace(db.modules);
 
-      if (upgradeCoreModulesIfNeeded(db) || ensureQuizAnswerFixesIfNeeded(db) || ensureThresholdPolicyIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
+      if (upgradeCoreModulesIfNeeded(db) || ensureModuleCatalogCleanedV2(db) || ensureQuizAnswerFixesIfNeeded(db) || ensureThresholdPolicyIfNeeded(db) || migrateUploaderPermissionsIfNeeded(db) || migrateSeededRosterIfNeeded(db) || ensureLearnerResetApplied(db)) {
         didCloudUpdateConfig = true;
         triggerAutoSave(true, true);
       }
@@ -1615,119 +1752,173 @@
     }
 
     const showAuthorInSidebar = isUploaderView && currentUser && (currentUser.role === "uploader" || currentUser.role === "admin");
+    const groupedSections = window.NovaQuizParser && typeof window.NovaQuizParser.groupModulesForSidebar === "function"
+      ? window.NovaQuizParser.groupModulesForSidebar(filtered, { separateDrafts: isUploaderView })
+      : [{ key: "all", label: "Danh sách học phần", items: filtered }];
 
     listEl.innerHTML = "";
-    filtered.forEach(mod => {
-      const isCurrentMod = mod.id === currentModuleId;
-      const isBranchOpenForThis = isCurrentMod && !isUploaderView && isBranchDrawerOpen && activeSaleTab === "doc" && !isExamInProgress;
+    groupedSections.forEach(group => {
+      const wrap = document.createElement("div");
+      wrap.className = "sidebar-grade-group";
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sidebar-lesson-item" + (isCurrentMod ? " active" : "");
+      const containsCurrent = group.items.some(m => m.id === currentModuleId);
+      const isSearching = q.length > 0;
+      const isCollapsed = !isSearching && !containsCurrent && collapsedSidebarGroups.has(group.key);
 
-      let statusHtml = "";
-      const qCount = Array.isArray(mod.questions) ? mod.questions.length : 0;
-
-      if (isUploaderView) {
-        if (mod.status === "pending") {
-          statusHtml = `<span class="sidebar-item-status pending">Chờ duyệt</span>`;
-        } else if (mod.status === "draft") {
-          statusHtml = `<span class="sidebar-item-status draft">Bản nháp</span>`;
-        } else {
-          statusHtml = `<span class="sidebar-item-status done">Đã duyệt</span>`;
-        }
-      } else {
-        const prog = (db.progress || []).find(p => p.userId === learner.id && p.moduleId === mod.id);
-        if (prog && prog.passed) {
-          statusHtml = `<span class="sidebar-item-status done">✓ ${prog.bestScore}%</span>`;
-        } else if (prog && Array.isArray(prog.attempts) && prog.attempts.length > 0) {
-          statusHtml = `<span class="sidebar-item-status failed">${prog.bestScore}%</span>`;
-        } else if (prog && prog.docViewed) {
-          statusHtml = `<span class="sidebar-item-status reading">Đã đọc</span>`;
-        } else {
-          statusHtml = `<span class="sidebar-item-status empty">Chưa học</span>`;
-        }
+      let rightBadgeText = `${group.items.length} bài`;
+      let isAllDone = false;
+      if (!isUploaderView && group.items.length > 0) {
+        const doneInGroup = group.items.filter(m => {
+          const pr = (db.progress || []).find(p => p.userId === learner.id && p.moduleId === m.id);
+          return Boolean(pr && pr.passed);
+        }).length;
+        rightBadgeText = `${doneInGroup}/${group.items.length} đạt`;
+        isAllDone = doneInGroup === group.items.length;
       }
 
-      const canEditThis = canCurrentUserEditModule(mod);
-      const authorPermTag = (currentUser && currentUser.role === "uploader")
-        ? (canEditThis ? `<span style="color:#059669;font-weight:700;">Của tôi</span>` : `<span>Chỉ xem</span>`)
-        : `<span>${qCount} câu</span>`;
-
-      const authorLineHtml = showAuthorInSidebar
-        ? `<div class="sidebar-author-line"><span><strong>${escapeHtml(mod.authorName || "Đào tạo")}</strong></span>${authorPermTag}</div>`
-        : "";
-
-      const branchArrowHtml = !isUploaderView
-        ? `<span class="sidebar-tree-chevron" aria-hidden="true">${isBranchOpenForThis ? "‹" : "▸"}</span>`
-        : "";
-
-      btn.innerHTML = `
-        <div class="sidebar-item-top">
-          <span class="sidebar-item-code">${escapeHtml(mod.code)}</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            ${statusHtml}
-            ${branchArrowHtml}
-          </div>
-        </div>
-        <div class="sidebar-item-title">${escapeHtml(mod.title)}</div>
-        ${authorLineHtml}
+      const headerBtn = document.createElement("button");
+      headerBtn.type = "button";
+      headerBtn.className = "grade-group-header-btn" + (group.key === "drafts" ? " is-drafts" : "");
+      headerBtn.innerHTML = `
+        <span class="grade-group-title-left">
+          <span class="grade-group-chevron">${isCollapsed ? "▸" : "▾"}</span>
+          <span>${escapeHtml(group.label)}</span>
+        </span>
+        <span class="grade-group-count ${isAllDone ? "all-done" : ""}">${escapeHtml(rightBadgeText)}</span>
       `;
+      headerBtn.addEventListener("click", () => {
+        if (collapsedSidebarGroups.has(group.key)) {
+          collapsedSidebarGroups.delete(group.key);
+        } else {
+          collapsedSidebarGroups.add(group.key);
+        }
+        renderSidebar();
+      });
+      wrap.appendChild(headerBtn);
 
-      btn.addEventListener("click", () => {
-        if (mod.id === currentModuleId) {
-          if (!isUploaderView) {
-            if (isExamInProgress) {
-              const confirmCancel = confirm(
-                "Tài liệu đang bị khóa trong thời gian làm bài trắc nghiệm.\n\nNếu bạn quay lại mở nhánh tài liệu lúc này, bài làm hiện tại sẽ bị HỦY và phải làm lại từ đầu. Bạn có chắc muốn hủy bài đang làm không?"
-              );
-              if (!confirmCancel) return;
-              resetActiveQuizState();
-            }
-            if (activeSaleTab !== "doc") {
-              activeSaleTab = "doc";
-              isBranchDrawerOpen = buildDocumentSteps(mod).length > 1;
-            } else {
-              isBranchDrawerOpen = !isBranchDrawerOpen;
-            }
-            renderSaleWorkspace();
-            renderSidebar();
-            renderBranchMindmapDrawer();
-            const sb = document.getElementById("moduleSidebar");
-            const bd = document.getElementById("sidebarBackdrop");
-            if (sb) sb.classList.remove("open");
-            if (bd && !isBranchDrawerOpen) bd.classList.add("hidden");
+      const itemsContainer = document.createElement("div");
+      itemsContainer.className = "grade-lessons-list" + (isCollapsed ? " collapsed" : "");
+
+      group.items.forEach(mod => {
+        const isCurrentMod = mod.id === currentModuleId;
+        const isBranchOpenForThis = isCurrentMod && !isUploaderView && isBranchDrawerOpen && activeSaleTab === "doc" && !isExamInProgress;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sidebar-lesson-item" + (isCurrentMod ? " active" : "");
+
+        let statusHtml = "";
+        const qCount = Array.isArray(mod.questions) ? mod.questions.length : 0;
+
+        if (isUploaderView) {
+          if (mod.status === "pending") {
+            statusHtml = `<span class="sidebar-item-status pending">Chờ duyệt</span>`;
+          } else if (mod.status === "draft") {
+            statusHtml = `<span class="sidebar-item-status draft">Bản nháp</span>`;
           } else {
-            const sb = document.getElementById("moduleSidebar");
-            const bd = document.getElementById("sidebarBackdrop");
-            if (sb) sb.classList.remove("open");
-            if (bd) bd.classList.add("hidden");
+            statusHtml = `<span class="sidebar-item-status done">Đã duyệt</span>`;
           }
-          return;
+        } else {
+          const prog = (db.progress || []).find(p => p.userId === learner.id && p.moduleId === mod.id);
+          if (prog && prog.passed) {
+            statusHtml = `<span class="sidebar-item-status done">✓ ${prog.bestScore}%</span>`;
+          } else if (prog && Array.isArray(prog.attempts) && prog.attempts.length > 0) {
+            statusHtml = `<span class="sidebar-item-status failed">${prog.bestScore}%</span>`;
+          } else if (prog && prog.docViewed) {
+            statusHtml = `<span class="sidebar-item-status reading">Đã đọc</span>`;
+          } else {
+            statusHtml = `<span class="sidebar-item-status empty">Chưa học</span>`;
+          }
         }
-        if (isExamInProgress) {
-          const ok = confirm("Bạn đang trong lượt làm bài trắc nghiệm. Nếu chuyển sang học phần khác, lượt làm bài hiện tại sẽ bị hủy. Bạn có chắc muốn chuyển không?");
-          if (!ok) return;
-        }
-        currentModuleId = mod.id;
-        uploaderPreviewStepIndex = 0;
-        uploaderQuizFilter = "ALL";
-        uploaderQuizSearchQuery = "";
-        expandedUploaderQuestionIndex = null;
-        const savedState = !isUploaderView ? getLearnerModuleReadingState(learner.id, mod.id) : { lastStep: 0 };
-        activeDocStepIndex = Number(savedState.lastStep || 0);
-        hp03LessonSubTab = "compare";
-        activeSaleTab = "doc";
-        resetActiveQuizState();
-        isBranchDrawerOpen = !isUploaderView && buildDocumentSteps(mod).length > 1;
-        renderAll();
-        const sb = document.getElementById("moduleSidebar");
-        const bd = document.getElementById("sidebarBackdrop");
-        if (sb) sb.classList.remove("open");
-        if (bd && !isBranchDrawerOpen) bd.classList.add("hidden");
+
+        const canEditThis = canCurrentUserEditModule(mod);
+        const authorPermTag = (currentUser && currentUser.role === "uploader")
+          ? (canEditThis ? `<span style="color:#059669;font-weight:700;">Của tôi</span>` : `<span>Chỉ xem</span>`)
+          : `<span>${qCount} câu</span>`;
+
+        const authorLineHtml = showAuthorInSidebar
+          ? `<div class="sidebar-author-line"><span><strong>${escapeHtml(mod.authorName || "Đào tạo")}</strong></span>${authorPermTag}</div>`
+          : "";
+
+        const branchArrowHtml = !isUploaderView
+          ? `<span class="sidebar-tree-chevron" aria-hidden="true">${isBranchOpenForThis ? "‹" : "▸"}</span>`
+          : "";
+
+        const displayCode = mod.status === "published"
+          ? (mod.code || "HP")
+          : (mod.code && mod.code !== "NHÁP" && /^HP\d+/i.test(mod.code) && mod.approvedAt ? mod.code : "NHÁP");
+        const isDraftBadge = displayCode === "NHÁP" || mod.status !== "published";
+
+        btn.innerHTML = `
+          <div class="sidebar-item-top">
+            <span class="sidebar-item-code ${isDraftBadge ? "is-draft" : ""}">${escapeHtml(displayCode)}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusHtml}
+              ${branchArrowHtml}
+            </div>
+          </div>
+          <div class="sidebar-item-title">${escapeHtml(mod.title)}</div>
+          ${authorLineHtml}
+        `;
+
+        btn.addEventListener("click", () => {
+          if (mod.id === currentModuleId) {
+            if (!isUploaderView) {
+              if (isExamInProgress) {
+                const confirmCancel = confirm(
+                  "Tài liệu đang bị khóa trong thời gian làm bài trắc nghiệm.\n\nNếu bạn quay lại mở nhánh tài liệu lúc này, bài làm hiện tại sẽ bị HỦY và phải làm lại từ đầu. Bạn có chắc muốn hủy bài đang làm không?"
+                );
+                if (!confirmCancel) return;
+                resetActiveQuizState();
+              }
+              if (activeSaleTab !== "doc") {
+                activeSaleTab = "doc";
+                isBranchDrawerOpen = buildDocumentSteps(mod).length > 1;
+              } else {
+                isBranchDrawerOpen = !isBranchDrawerOpen;
+              }
+              renderSaleWorkspace();
+              renderSidebar();
+              renderBranchMindmapDrawer();
+              const sb = document.getElementById("moduleSidebar");
+              const bd = document.getElementById("sidebarBackdrop");
+              if (sb) sb.classList.remove("open");
+              if (bd && !isBranchDrawerOpen) bd.classList.add("hidden");
+            } else {
+              const sb = document.getElementById("moduleSidebar");
+              const bd = document.getElementById("sidebarBackdrop");
+              if (sb) sb.classList.remove("open");
+              if (bd) bd.classList.add("hidden");
+            }
+            return;
+          }
+          if (isExamInProgress) {
+            const ok = confirm("Bạn đang trong lượt làm bài trắc nghiệm. Nếu chuyển sang học phần khác, lượt làm bài hiện tại sẽ bị hủy. Bạn có chắc muốn chuyển không?");
+            if (!ok) return;
+          }
+          currentModuleId = mod.id;
+          uploaderPreviewStepIndex = 0;
+          uploaderQuizFilter = "ALL";
+          uploaderQuizSearchQuery = "";
+          expandedUploaderQuestionIndex = null;
+          const savedState = !isUploaderView ? getLearnerModuleReadingState(learner.id, mod.id) : { lastStep: 0 };
+          activeDocStepIndex = Number(savedState.lastStep || 0);
+          hp03LessonSubTab = "compare";
+          activeSaleTab = "doc";
+          resetActiveQuizState();
+          isBranchDrawerOpen = !isUploaderView && buildDocumentSteps(mod).length > 1;
+          renderAll();
+          const sb = document.getElementById("moduleSidebar");
+          const bd = document.getElementById("sidebarBackdrop");
+          if (sb) sb.classList.remove("open");
+          if (bd && !isBranchDrawerOpen) bd.classList.add("hidden");
+        });
+
+        itemsContainer.appendChild(btn);
       });
 
-      listEl.appendChild(btn);
+      wrap.appendChild(itemsContainer);
+      listEl.appendChild(wrap);
     });
   }
 
@@ -4101,18 +4292,22 @@
       }
       statusSel.onchange = () => {
         if (!canCurrentUserEditModule(mod)) return;
-        const safeStatus = sanitizeStatusForCurrentUser(statusSel.value, mod.status);
-        if (safeStatus === "published" && !confirmModulePublishAction(mod)) {
+        if (statusSel.value === "published" && !confirmModulePublishAction(mod)) {
           statusSel.value = mod.status || "draft";
           return;
         }
+        const safeStatus = sanitizeStatusForCurrentUser(statusSel.value, mod.status, mod);
         statusSel.value = safeStatus;
         mod.status = safeStatus;
         if (safeStatus === "published") {
+          assignPublishedCodeIfNeeded(mod);
           mod.approvedBy = currentUser ? currentUser.name : "Đào tạo";
           mod.approvedAt = new Date().toISOString();
+        } else if (!mod.approvedAt) {
+          mod.code = "NHÁP";
         }
         mod.updatedAt = new Date().toISOString();
+        sortModulesInPlace(db.modules);
         logUserActivity(
           safeStatus === "published" ? "approve_module" : "save_module",
           safeStatus === "published" ? "Đổi trạng thái: Mở cho Học Viên" : `Đổi trạng thái: ${safeStatus}`,
@@ -4126,17 +4321,23 @@
     }
 
     const codeInp = document.getElementById("upModCode");
+    const groupSel = document.getElementById("upModSidebarGroup");
     const catInp = document.getElementById("upModCategory");
     const durInp = document.getElementById("upModDuration");
     const thrInp = document.getElementById("upModThreshold");
     const titleInp = document.getElementById("upModTitle");
 
     if (codeInp) {
-      codeInp.value = mod.code || "HP";
-      codeInp.readOnly = !canEdit;
-      codeInp.oninput = () => {
+      codeInp.value = mod.status === "published" ? (mod.code || "HP") : (mod.approvedAt && mod.code ? mod.code : "NHÁP");
+      codeInp.readOnly = true;
+    }
+    if (groupSel) {
+      groupSel.value = mod.sidebarGroup || "";
+      groupSel.disabled = !canEdit;
+      groupSel.onchange = () => {
         if (!canCurrentUserEditModule(mod)) return;
-        mod.code = codeInp.value.trim() || mod.code;
+        mod.sidebarGroup = groupSel.value || "";
+        sortModulesInPlace(db.modules);
         triggerAutoSave(false, true);
         renderSidebar();
       };
@@ -4180,6 +4381,9 @@
       titleInp.oninput = () => {
         if (!canCurrentUserEditModule(mod)) return;
         mod.title = titleInp.value.trim() || mod.title;
+        if (!mod.sidebarGroup && groupSel && !groupSel.value) {
+          sortModulesInPlace(db.modules);
+        }
         triggerAutoSave(false, true);
         renderSidebar();
       };
@@ -4363,12 +4567,15 @@
   function syncUploaderDocFieldsToModule(mod) {
     if (!mod || !canCurrentUserEditModule(mod)) return;
     const reqStatus = (document.getElementById("upModStatus") || {}).value || "draft";
-    mod.status = sanitizeStatusForCurrentUser(reqStatus, mod.status);
-    const codeEl = document.getElementById("upModCode");
-    if (codeEl && codeEl.value.trim()) {
-      mod.code = codeEl.value.trim();
-      sortModulesInPlace(db.modules);
+    mod.status = sanitizeStatusForCurrentUser(reqStatus, mod.status, mod);
+    const grpEl = document.getElementById("upModSidebarGroup");
+    if (grpEl) {
+      mod.sidebarGroup = grpEl.value || "";
     }
+    if (mod.status === "published") {
+      assignPublishedCodeIfNeeded(mod);
+    }
+    sortModulesInPlace(db.modules);
     const catEl = document.getElementById("upModCategory");
     if (catEl && catEl.value.trim()) mod.category = catEl.value.trim();
     const durEl = document.getElementById("upModDuration");
@@ -6329,8 +6536,12 @@
   }
 
   function computeNextModuleCode() {
-    let maxNum = (db.modules || []).length;
+    if (window.NovaQuizParser && typeof window.NovaQuizParser.computeNextPublishedModuleCode === "function") {
+      return window.NovaQuizParser.computeNextPublishedModuleCode(db.modules || []);
+    }
+    let maxNum = 0;
     (db.modules || []).forEach(m => {
+      if (!m || m.status !== "published") return;
       const match = String(m.code || "").match(/(\d+)/);
       if (match) {
         const n = Number(match[1]);
@@ -6343,16 +6554,19 @@
 
   function createNewModuleForCurrentUser(customTitle = "") {
     if (!isCurrentUserUploaderOrAdmin()) return null;
-    const code = computeNextModuleCode();
+    const detectedGroup = customTitle && window.NovaQuizParser && typeof window.NovaQuizParser.detectSidebarGroupFromText === "function"
+      ? window.NovaQuizParser.detectSidebarGroupFromText(customTitle)
+      : "";
     const newMod = {
       id: `mod-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-      code,
+      code: "NHÁP",
+      sidebarGroup: detectedGroup && detectedGroup !== "other" ? detectedGroup : "",
       category: "Chuyên đề Đào tạo mới",
-      title: customTitle || `Học phần mới ${code}: Tài liệu Đào tạo`,
+      title: customTitle || "Học phần mới (Chưa đặt tên)",
       subtitle: "Bối cảnh tư vấn Chủ trường và Hiệu trưởng trường mầm non",
       durationMinutes: 20,
       passThreshold: (db.meta && db.meta.defaultPassThreshold) || 80,
-      status: (currentUser && currentUser.role === "admin") ? "published" : "draft",
+      status: "draft",
       authorId: currentUser ? currentUser.id : "",
       authorName: currentUser ? currentUser.name : "Đào tạo",
       updatedAt: new Date().toISOString(),
@@ -6371,6 +6585,7 @@
     };
     if (!Array.isArray(db.modules)) db.modules = [];
     db.modules.push(newMod);
+    collapsedSidebarGroups.delete("drafts");
     sortModulesInPlace(db.modules);
     currentModuleId = newMod.id;
     activeWorkspaceView = "uploader";
@@ -6857,8 +7072,12 @@
         if (canPublish) {
           if (!confirmModulePublishAction(mod)) return;
           mod.status = "published";
+          assignPublishedCodeIfNeeded(mod);
           mod.approvedBy = currentUser ? currentUser.name : "Đào tạo";
           mod.approvedAt = new Date().toISOString();
+          sortModulesInPlace(db.modules);
+          const codeEl = document.getElementById("upModCode");
+          if (codeEl) codeEl.value = mod.code;
         } else {
           mod.status = "pending";
         }
@@ -6925,6 +7144,9 @@
         return;
       }
       if (confirm(`Bạn có chắc muốn xóa học phần "${mod.code}: ${mod.title}" không?`)) {
+        if (!db.meta) db.meta = {};
+        const prevDeleted = Array.isArray(db.meta.deletedModuleIds) ? db.meta.deletedModuleIds : [];
+        db.meta.deletedModuleIds = Array.from(new Set([...prevDeleted, mod.id])).slice(-120);
         db.modules = db.modules.filter(m => m.id !== mod.id);
         const nextOwn = (currentUser && currentUser.role === "uploader")
           ? db.modules.find(m => canCurrentUserEditModule(m))

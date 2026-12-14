@@ -951,9 +951,123 @@
     return changed;
   }
 
+  const CORE_FOUNDATION_IDS = new Set([
+    "mod-01-tong-quan",
+    "mod-02-nen-tang-sp",
+    "mod-03-10-bai-mau",
+    "mod-04-lo-trinh-72-tiet"
+  ]);
+
+  const SIDEBAR_GROUP_DEFS = [
+    { key: "foundation", label: "Phần 1 · Nền tảng & Sản phẩm", shortLabel: "Nền tảng" },
+    { key: "khoi_be", label: "Phần 2 · Khối Mẫu giáo Bé (3–4 tuổi)", shortLabel: "Khối Bé" },
+    { key: "khoi_nho", label: "Phần 3 · Khối Mẫu giáo Nhỡ (4–5 tuổi)", shortLabel: "Khối Nhỡ" },
+    { key: "khoi_lon", label: "Phần 4 · Khối Mẫu giáo Lớn (5–6 tuổi)", shortLabel: "Khối Lớn" },
+    { key: "other", label: "Chuyên đề mở rộng", shortLabel: "Mở rộng" },
+    { key: "drafts", label: "Bản nháp chưa duyệt (NHÁP)", shortLabel: "Bản nháp" }
+  ];
+
+  const VALID_SIDEBAR_GROUPS = new Set(["foundation", "khoi_be", "khoi_nho", "khoi_lon", "other"]);
+
+  /** Detect preschool age group key from module title/category text. */
+  function detectSidebarGroupFromText(text) {
+    const s = normalizeUnicodeText(text).toLowerCase();
+    if (/(?:mẫu\s*giáo\s*bé|khối\s*bé|bài\s*bé|3\s*[-–]\s*4\s*tuổi)/i.test(s)) return "khoi_be";
+    if (/(?:mẫu\s*giáo\s*nhỡ|khối\s*nhỡ|bài\s*nhỡ|4\s*[-–]\s*5\s*tuổi)/i.test(s)) return "khoi_nho";
+    if (/(?:mẫu\s*giáo\s*lớn|khối\s*lớn|bài\s*lớn|5\s*[-–]\s*6\s*tuổi)/i.test(s)) return "khoi_lon";
+    if (/(?:nền\s*tảng|định\s*vị\s*sản\s*phẩm|72\s*tiết\s*×\s*3\s*khối)/i.test(s)) return "foundation";
+    return "other";
+  }
+
+  /** Resolve sidebar group for a module; uploader drafts can be separated cleanly. */
+  function resolveModuleSidebarGroup(mod, opts = {}) {
+    if (!mod || typeof mod !== "object") return "other";
+    if (opts.separateDrafts && mod.status !== "published") return "drafts";
+    if (CORE_FOUNDATION_IDS.has(mod.id)) return "foundation";
+    const explicit = String(mod.sidebarGroup || "").trim();
+    if (VALID_SIDEBAR_GROUPS.has(explicit)) return explicit;
+    return detectSidebarGroupFromText(`${mod.title || ""} ${mod.category || ""}`);
+  }
+
+  /** Extract lesson number for natural ordering inside a preschool block (e.g. Bé 38 -> 38). */
+  function extractLessonSequenceNum(mod) {
+    const title = normalizeUnicodeText((mod && mod.title) || "");
+    const baiMatch = title.match(/(?:bài(?:\s+học)?(?:\s+(?:bé|nhỡ|lớn|mẫu))?)\s*(\d{1,3})/i);
+    if (baiMatch) return Number(baiMatch[1]);
+    const tietMatch = title.match(/tiết\s*(\d{1,3})/i);
+    if (tietMatch) return Number(tietMatch[1]);
+    return 999999;
+  }
+
+  function extractHpCodeNum(code) {
+    const m = String(code || "").trim().toUpperCase().match(/^HP\s*0*(\d+)$/i) || String(code || "").match(/(\d+)/);
+    return m ? Number(m[1]) : 999999;
+  }
+
+  function formatHpCode(num) {
+    const n = Math.max(1, Number(num) || 1);
+    return n < 10 ? `HP0${n}` : `HP${n}`;
+  }
+
+  /** Compute next official HPxx code solely from published modules visible to Sales. */
+  function computeNextPublishedModuleCode(modulesList) {
+    const list = Array.isArray(modulesList) ? modulesList : [];
+    let maxNum = 0;
+    list.forEach(m => {
+      if (!m || m.status !== "published") return;
+      const n = extractHpCodeNum(m.code);
+      if (n < 999999 && n > maxNum) maxNum = n;
+    });
+    return formatHpCode(maxNum + 1);
+  }
+
+  /** Group and sort modules for sidebar display (foundation -> Bé -> Nhỡ -> Lớn -> other -> drafts). */
+  function groupModulesForSidebar(modulesList, opts = {}) {
+    const list = Array.isArray(modulesList) ? modulesList : [];
+    const separateDrafts = Boolean(opts.separateDrafts);
+    const buckets = new Map();
+    SIDEBAR_GROUP_DEFS.forEach(g => buckets.set(g.key, []));
+
+    list.forEach(m => {
+      const gk = resolveModuleSidebarGroup(m, { separateDrafts });
+      if (!buckets.has(gk)) buckets.set(gk, []);
+      buckets.get(gk).push(m);
+    });
+
+    const result = [];
+    SIDEBAR_GROUP_DEFS.forEach(def => {
+      const items = buckets.get(def.key) || [];
+      if (items.length === 0) return;
+      items.sort((a, b) => {
+        if (def.key === "drafts") {
+          const ta = Date.parse((a && a.updatedAt) || "") || 0;
+          const tb = Date.parse((b && b.updatedAt) || "") || 0;
+          if (tb !== ta) return tb - ta;
+        }
+        if (def.key === "khoi_be" || def.key === "khoi_nho" || def.key === "khoi_lon") {
+          const la = extractLessonSequenceNum(a);
+          const lb = extractLessonSequenceNum(b);
+          if (la !== lb) return la - lb;
+        }
+        const ca = extractHpCodeNum(a && a.code);
+        const cb = extractHpCodeNum(b && b.code);
+        if (ca !== cb) return ca - cb;
+        return String((a && a.title) || "").localeCompare(String((b && b.title) || ""), "vi");
+      });
+      result.push({
+        key: def.key,
+        label: def.label,
+        shortLabel: def.shortLabel,
+        items
+      });
+    });
+    return result;
+  }
+
   return {
     STYLE_EMPH_TOKEN,
     ANSWER_LETTERS,
+    SIDEBAR_GROUP_DEFS,
     normalizeUnicodeText,
     colRefToIdx,
     extractXlsxEmphMapFromXmlStrings,
@@ -963,6 +1077,12 @@
     parseAnswerLetterToIdx,
     parseImportedQuizTextOrTables,
     auditQuestionBank,
-    regradeProgressRecordForModule
+    regradeProgressRecordForModule,
+    detectSidebarGroupFromText,
+    resolveModuleSidebarGroup,
+    extractLessonSequenceNum,
+    formatHpCode,
+    computeNextPublishedModuleCode,
+    groupModulesForSidebar
   };
 }));
