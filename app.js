@@ -6096,27 +6096,105 @@
     }
 
     if (fname.endsWith(".xlsx") || fname.endsWith(".xls") || fname.endsWith(".ods")) {
+      const styleToken = (window.NovaQuizParser && window.NovaQuizParser.STYLE_EMPH_TOKEN) || "__STYLE_EMPH__";
+      let zip = null;
+      let emphCells = new Set();
+
+      // Pre-read OOXML styles/rich-text emphasis for .xlsx so bold/colored/highlighted answers work seamlessly
+      if (preserveStyleMarkers && fname.endsWith(".xlsx") && window.JSZip && window.NovaQuizParser && typeof window.NovaQuizParser.extractXlsxEmphMapFromXmlStrings === "function") {
+        try {
+          zip = await window.JSZip.loadAsync(file);
+          const stylesXml = zip.file("xl/styles.xml") ? await zip.file("xl/styles.xml").async("string") : "";
+          const sharedStringsXml = zip.file("xl/sharedStrings.xml") ? await zip.file("xl/sharedStrings.xml").async("string") : "";
+          const sheetXmlFiles = Object.keys(zip.files)
+            .filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k))
+            .sort((a, b) => Number((a.match(/sheet(\d+)/) || [])[1] || 0) - Number((b.match(/sheet(\d+)/) || [])[1] || 0));
+          const sheetsForStyle = [];
+          for (let i = 0; i < sheetXmlFiles.length; i++) {
+            sheetsForStyle.push({
+              sheetIndex: i,
+              xml: await zip.file(sheetXmlFiles[i]).async("string")
+            });
+          }
+          emphCells = window.NovaQuizParser.extractXlsxEmphMapFromXmlStrings({
+            stylesXml,
+            sharedStringsXml,
+            sheets: sheetsForStyle
+          });
+        } catch (styleErr) {}
+      }
+
+      const isSheetJsCellEmph = cell => {
+        const s = cell && cell.s;
+        if (!s || typeof s !== "object") return false;
+        const font = s.font || {};
+        if (font.bold || font.underline) return true;
+        const fCol = font.color || {};
+        const fRgb = String(fCol.rgb || "").toUpperCase();
+        if (fRgb && !/^(?:00|FF)?(?:000000|111111|222222|333333|FFFFFF)$/.test(fRgb)) return true;
+        if (fCol.theme !== undefined && Number(fCol.theme) > 1) return true;
+        const fill = s.fill || s;
+        const pType = String(fill.patternType || "").toLowerCase();
+        if (pType && pType !== "none" && pType !== "gray125" && pType !== "gray0625") {
+          const fg = fill.fgColor || {};
+          const fgRgb = String(fg.rgb || "").toUpperCase();
+          if (fgRgb && !/^(?:00|FF)?(?:FFFFFF|000000)$/.test(fgRgb)) return true;
+          if (fg.theme !== undefined && Number(fg.theme) > 1) return true;
+        }
+        return false;
+      };
+
       // 1. Primary Excel parser using SheetJS (window.XLSX) — supports .xlsx, .xls (97-2003), .ods, formulas, merged cells
       if (window.XLSX) {
         try {
           const ab = await file.arrayBuffer();
-          const wb = window.XLSX.read(ab, { type: "array" });
+          const wb = window.XLSX.read(ab, { type: "array", cellStyles: true });
           const lines = [];
           const tables = [];
-          (wb.SheetNames || []).forEach(sName => {
+          (wb.SheetNames || []).forEach((sName, sIdx) => {
             const ws = wb.Sheets[sName];
             if (!ws) return;
-            const rawRows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+            const ref = ws["!ref"];
             const rows = [];
             lines.push(`=== SHEET: ${sName} ===`);
-            rawRows.forEach(rArr => {
-              if (!Array.isArray(rArr)) return;
-              const vals = rArr.map(c => String(c == null ? "" : c).trim());
-              if (vals.some(Boolean)) {
-                rows.push(vals);
-                lines.push(vals.filter(Boolean).join("\n"));
+            if (ref && window.XLSX.utils && typeof window.XLSX.utils.decode_range === "function") {
+              const range = window.XLSX.utils.decode_range(ref);
+              for (let r = range.s.r; r <= range.e.r; r++) {
+                const vals = [];
+                for (let c = range.s.c; c <= range.e.c; c++) {
+                  const addr = window.XLSX.utils.encode_cell({ r, c });
+                  const cell = ws[addr];
+                  let txt = "";
+                  if (cell) {
+                    txt = String(
+                      cell.w !== undefined && cell.w !== null
+                        ? cell.w
+                        : (cell.v !== undefined && cell.v !== null ? cell.v : "")
+                    ).trim();
+                    if (preserveStyleMarkers && txt && !txt.includes(styleToken)) {
+                      if (emphCells.has(`${sIdx}:${r}:${c}`) || isSheetJsCellEmph(cell)) {
+                        txt = `${txt} ${styleToken}`;
+                      }
+                    }
+                  }
+                  vals.push(txt);
+                }
+                if (vals.some(Boolean)) {
+                  rows.push(vals);
+                  lines.push(vals.filter(Boolean).join("\n"));
+                }
               }
-            });
+            } else {
+              const rawRows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+              rawRows.forEach(rArr => {
+                if (!Array.isArray(rArr)) return;
+                const vals = rArr.map(c => String(c == null ? "" : c).trim());
+                if (vals.some(Boolean)) {
+                  rows.push(vals);
+                  lines.push(vals.filter(Boolean).join("\n"));
+                }
+              });
+            }
             if (rows.length > 0) tables.push({ sheet: sName, rows });
           });
           if (tables.length > 0 || lines.length > 1) {
@@ -6126,7 +6204,7 @@
       }
 
       if (!window.JSZip) return null;
-      const zip = await window.JSZip.loadAsync(file);
+      if (!zip) zip = await window.JSZip.loadAsync(file);
       const sharedStrings = [];
       const ssFile = zip.file("xl/sharedStrings.xml");
       if (ssFile) {
@@ -6165,25 +6243,18 @@
         const rows = [];
         lines.push(`=== SHEET: ${sName} ===`);
 
-        function colRefToIdx(refStr, fallbackIdx) {
-          const m = String(refStr || "").match(/^([A-Z]+)/i);
-          if (!m) return fallbackIdx;
-          const letters = m[1].toUpperCase();
-          let colIdx = 0;
-          for (let i = 0; i < letters.length; i++) {
-            colIdx = colIdx * 26 + (letters.charCodeAt(i) - 64);
-          }
-          return Math.max(0, colIdx - 1);
-        }
-
         for (let r = 0; r < rowNodes.length; r++) {
+          const rAttr = rowNodes[r].getAttribute("r");
+          const row0 = rAttr ? Math.max(0, Number(rAttr) - 1) : r;
           const cNodes = rowNodes[r].getElementsByTagName("c");
           const vals = [];
           for (let c = 0; c < cNodes.length; c++) {
             const cEl = cNodes[c];
             const cType = cEl.getAttribute("t") || "";
             const cRef = cEl.getAttribute("r") || "";
-            const targetIdx = colRefToIdx(cRef, vals.length);
+            const targetIdx = window.NovaQuizParser && typeof window.NovaQuizParser.colRefToIdx === "function"
+              ? window.NovaQuizParser.colRefToIdx(cRef, vals.length)
+              : vals.length;
             while (vals.length < targetIdx) vals.push("");
             const vEl = cEl.getElementsByTagName("v")[0];
             const isEl = cEl.getElementsByTagName("is")[0];
@@ -6195,7 +6266,11 @@
             } else if (vEl && vEl.textContent != null) {
               val = vEl.textContent;
             }
-            vals[targetIdx] = String(val).trim();
+            let trimmedVal = String(val).trim();
+            if (preserveStyleMarkers && trimmedVal && !trimmedVal.includes(styleToken) && emphCells.has(`${idx}:${row0}:${targetIdx}`)) {
+              trimmedVal = `${trimmedVal} ${styleToken}`;
+            }
+            vals[targetIdx] = trimmedVal;
           }
           if (vals.some(Boolean)) {
             rows.push(vals);
@@ -6495,7 +6570,7 @@
           alertsHtml += `<div class="imp-alert-box warn"><strong>Cảnh báo lệch tỉ lệ đáp án:</strong> Có tới <strong>${pct}%</strong> câu đang chọn đáp án <strong>${audit.skewedLetter}</strong>. Hãy rà nhanh xem file gốc có bị mất ký hiệu đáp án không.</div>`;
         }
         if (audit.styleEmphasisCount > 0) {
-          alertsHtml += `<div class="imp-alert-box warn"><strong>Lưu ý:</strong> ${audit.styleEmphasisCount} câu đang nhận đáp án dựa trên chữ in đậm/tô màu trong Word (${audit.styleEmphasisNums.map(n => "Câu " + n).join(", ")}). Vui lòng đối chiếu nhanh với file gốc.</div>`;
+          alertsHtml += `<div class="imp-alert-box warn"><strong>Lưu ý:</strong> ${audit.styleEmphasisCount} câu đang nhận đáp án dựa trên chữ in đậm/tô màu nền trong file (${audit.styleEmphasisNums.map(n => "Câu " + n).join(", ")}). Vui lòng đối chiếu nhanh với file gốc.</div>`;
         }
 
         sumEl.innerHTML = `

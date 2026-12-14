@@ -276,4 +276,120 @@ test("regradeProgressRecordForModule recalculates historical scores when answer 
   assert.strictEqual(grandfatheredProg.passed, true, "Module passed prior to cutoff must remain passed");
 });
 
+test("extractXlsxEmphMapFromXmlStrings detects yellow fill, bold, red font, and rich-text while ignoring default theme styles", () => {
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8"?>
+  <styleSheet>
+    <fonts count="3">
+      <font><color theme="1"/><name val="Calibri"/></font>
+      <font><b/><color rgb="FF000000"/><name val="Calibri"/></font>
+      <font><color rgb="FFFF0000"/><name val="Calibri"/></font>
+    </fonts>
+    <fills count="4">
+      <fill><patternFill patternType="none"/></fill>
+      <fill><patternFill patternType="gray125"/></fill>
+      <fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>
+      <fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+    </fills>
+    <cellStyleXfs count="1"><xf fontId="1" fillId="3"/></cellStyleXfs>
+    <cellXfs count="4">
+      <xf fontId="0" fillId="0"/>
+      <xf fontId="1" fillId="0"/>
+      <xf fontId="0" fillId="3"/>
+      <xf fontId="2" fillId="2"/>
+    </cellXfs>
+  </styleSheet>`;
+  const sharedStringsXml = `<sst>
+    <si><r><rPr><b/></rPr><t>A. </t></r><r><t>Chỉ prefix đậm</t></r></si>
+    <si><r><rPr><b/></rPr><t>Toàn bộ thân đáp án C bôi đậm</t></r></si>
+  </sst>`;
+  const sheetXml = `<worksheet><sheetData>
+    <row r="2">
+      <c r="A2" s="0"><v>1</v></c>
+      <c r="B2" s="0"><v>Câu 1</v></c>
+      <c r="C2" s="0" t="s"><v>0</v></c>
+      <c r="D2" s="2"><v>Đáp án B nền vàng</v></c>
+      <c r="E2" s="0"><v>PA C</v></c>
+      <c r="F2" s="0"><v>PA D</v></c>
+    </row>
+    <row r="3">
+      <c r="C3" s="0" t="s"><v>1</v></c>
+      <c r="D3" s="3"><v>Chữ đỏ</v></c>
+    </row>
+  </sheetData></worksheet>`;
+
+  const emph = parser.extractXlsxEmphMapFromXmlStrings({
+    stylesXml,
+    sharedStringsXml,
+    sheets: [{ sheetIndex: 0, xml: sheetXml }]
+  });
+  assert.strictEqual(emph.has("0:1:0"), false, "Default font/fill must not trigger emphasis");
+  assert.strictEqual(emph.has("0:1:2"), false, "Bold prefix 'A.' alone must not trigger emphasis");
+  assert.strictEqual(emph.has("0:1:3"), true, "Yellow fill cell must be marked emphasized");
+  assert.strictEqual(emph.has("0:2:2"), true, "Rich-text bold body must be marked emphasized");
+  assert.strictEqual(emph.has("0:2:3"), true, "Red font cell must be marked emphasized");
+
+  const tok = parser.STYLE_EMPH_TOKEN;
+  const parsed = parser.parseImportedQuizTextOrTables("", [
+    {
+      sheet: "Bai8",
+      rows: [
+        ["STT", "Câu hỏi", "A", "B", "C", "D"],
+        ["1", `Bài học bé ứng xử lịch sự? ${tok}`, "Sai 1", `Đúng B nền vàng ${tok}`, "Sai 3", "Sai 4"],
+        ["2", "Cả hàng bị kẻ sọc màu đều?", `Opt A ${tok}`, `Opt B ${tok}`, `Opt C ${tok}`, `Opt D ${tok}`]
+      ]
+    }
+  ]);
+  assert.strictEqual(parsed.length, 2);
+  assert.strictEqual(parsed[0].correctIndex, 1);
+  assert.strictEqual(parsed[0].answerSource, "style_emphasis");
+  assert.ok(!parsed[0].question.includes(tok), "Question must strip style token");
+  assert.ok(!parsed[0].options[1].includes(tok), "Option must strip style token");
+  assert.strictEqual(parsed[1].correctIndex, -1, "Row striping all 4 options must stay unresolved");
+});
+
+test("Excel parser handles NFD headers, 2-row headers, checkmarks, Vietnamese words starting with B/C/D, and vertical sheets without 2x dup", () => {
+  const nfdHeader = "Đáp án đúng".normalize("NFD");
+  const tableRes = parser.parseImportedQuizTextOrTables("", [
+    {
+      sheet: "CauHoi",
+      rows: [
+        ["STT", "Câu hỏi", "Các phương án", "", "", "", nfdHeader],
+        ["", "", "A", "B", "C", "D", ""],
+        ["1", "Ai hướng dẫn bé chào hỏi lịch sự?", "Bà mẹ chuẩn bị quà", "Các bạn cùng lớp", "Chú bảo vệ", "Anh trai", "Các bạn cùng lớp"],
+        ["2", "Đáp án viết dạng 'Phương án đúng là C'?", "Sai A", "Sai B", "Chuẩn C", "Sai D", "Phương án đúng là C"]
+      ]
+    },
+    {
+      sheet: "CheckMatrix",
+      rows: [
+        ["STT", "Câu hỏi", "A", "B", "C", "D", "Đúng A", "Đúng B", "Đúng C", "Đúng D"],
+        ["1", "Chọn cột checkmark C?", "PA1", "PA2", "PA3", "PA4", "", "", "✓", ""]
+      ]
+    }
+  ]);
+  assert.strictEqual(tableRes.length, 3);
+  assert.strictEqual(tableRes[0].correctIndex, 1, "Full Vietnamese text starting with C ('Các...') must match option C/B text, not \\bC\\b");
+  assert.strictEqual(tableRes[1].correctIndex, 2);
+  assert.strictEqual(tableRes[2].correctIndex, 2, "Checkmark column matrix must resolve C");
+
+  // Vertical Excel sheet must not double-count rawText + extraTableTextBlocks
+  const vertRaw = "=== SHEET: Vertical ===\n1\nCâu hỏi dọc: Chọn phương án nào?\nA. Sai\nB. Đúng nhé\nĐúng";
+  const vertTables = [
+    {
+      sheet: "Vertical",
+      rows: [
+        ["1", "Câu hỏi dọc: Chọn phương án nào?"],
+        ["A. Sai", ""],
+        ["B. Đúng nhé", "Đúng"],
+        ["C. Cũng sai", ""],
+        ["D. Vẫn sai", ""]
+      ]
+    }
+  ];
+  const vertRes = parser.parseImportedQuizTextOrTables(vertRaw, vertTables);
+  assert.strictEqual(vertRes.length, 1, "Vertical Excel table must produce 1 question, not 2 duplicates");
+  assert.strictEqual(vertRes[0].correctIndex, 1);
+  assert.strictEqual(vertRes[0].answerSource, "explicit_mark");
+});
+
 console.log(`\nAll ${passed} quiz import regression tests passed!`);

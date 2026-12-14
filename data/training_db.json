@@ -8184,6 +8184,27 @@
   ],
   "bugReports": [
     {
+      "id": "bug-mx8q6dw5-85qy",
+      "status": "resolved",
+      "category": "Sai đáp án / Câu hỏi trắc nghiệm",
+      "moduleId": "mod-mx8q2hde-tf9",
+      "createdAt": "2026-12-04T08:32:04.565Z",
+      "updatedAt": "2026-12-14T03:59:54.936Z",
+      "moduleCode": "HP11",
+      "questionId": null,
+      "reporterId": "up-huongdt",
+      "resolvedAt": "2026-12-14T03:59:54.936Z",
+      "resolvedBy": "Admin & Hệ thống (Đã nâng cấp bộ đọc Excel nhận diện đáp án tô màu nền/in đậm/màu chữ, chuẩn hóa tiếng Việt NFD, tiêu đề gộp 2 dòng, cột dấu tích và bảng đáp án nhiều sheet)",
+      "description": "HP011 — Phân tích bài Lớn 8: Bé ứng xử lịch sự khi đến chơi nhà bạn \nLỗi: tải file câu hỏi lên nhưng app không ghi nhận đáp án mặc dù trong file đã ghi rõ đáp án rồi",
+      "moduleTitle": "Phân tích bài lớn 8: Bé ứng xử lịch sự khi đến chơi nhà bạn",
+      "reporterName": "Đinh Thị Hương",
+      "reporterRole": "uploader",
+      "questionIndex": null,
+      "targetContext": "HP11 — Phân tích bài lớn 8: Bé ứng xử lịch sự khi đến chơi nhà bạn",
+      "screenshotDataUrl": "",
+      "screenshotCleanedAfterResolve": true
+    },
+    {
       "id": "bug-mx5w5pr9-nowr",
       "status": "resolved",
       "category": "Lỗi kỹ thuật / Giao diện",
