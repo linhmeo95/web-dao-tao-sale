@@ -5302,7 +5302,7 @@
       );
     });
 
-    let thead = `<thead><tr><th style="min-width:175px;">Học Viên &amp; Trạng thái Live</th><th style="width:68px;text-align:center;">PIN</th><th style="width:128px;text-align:center;">Tiến độ chung</th>`;
+    let thead = `<thead><tr><th style="min-width:175px;">Học Viên &amp; Trạng thái Live</th><th style="width:68px;text-align:center;">PIN</th><th style="min-width:104px;text-align:center;">Tiến độ chung</th>`;
     pubMods.forEach(m => {
       const qCount = Array.isArray(m.questions) ? m.questions.length : 0;
       thead += `
@@ -5351,9 +5351,10 @@
           </td>
           <td style="text-align:center;"><code>${escapeHtml(s.pin)}</code></td>
           <td style="text-align:center;">
-            <span class="sidebar-item-status ${sPassed === pubMods.length && pubMods.length > 0 ? 'done' : 'reading'}">
-              ${sPassed}/${pubMods.length} bài (${sPct}%)
-            </span>
+            <div class="matrix-overall-pill ${sPassed === pubMods.length && pubMods.length > 0 ? 'done' : 'reading'}">
+              <span>${sPassed}/${pubMods.length} bài</span>
+              <span class="mop-pct">${sPct}% đạt</span>
+            </div>
           </td>
       `;
 
